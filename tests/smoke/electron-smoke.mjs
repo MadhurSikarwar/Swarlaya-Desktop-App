@@ -1,9 +1,11 @@
-// Start the real app and walk through it: every page loads without errors,
-// the audio engine's building blocks are there, the files are served the way
-// the players need (byte ranges), and the APIs answer.
+// Start the real app and walk through it with the internet switched off:
+// every page loads without errors, the audio engine's building blocks are
+// there, the files are served the way the players need (byte ranges), and the
+// libraries the website fetches from a CDN (MP3 export, PDF export, the tours)
+// load from inside the app.
 //
 //   npm run smoke                 the app from this checkout
-//   npm run smoke -- <exe>        a packaged build (release/win-unpacked/Swaralaya.exe …)
+//   npm run smoke -- <exe>        a packaged or installed build (release/win-unpacked/Swaralaya.exe …)
 //
 // Uses a throwaway profile, so it never touches your own riyaz log or settings.
 import { _electron as electron } from 'playwright-core';
@@ -17,7 +19,9 @@ const exe = process.argv[2] ? resolve(process.argv[2]) : null;
 const shots = process.env.SMOKE_SHOTS || null;
 const profile = mkdtempSync(join(tmpdir(), 'swaralaya-smoke-'));
 
-const ROUTES = ['/', '/lehra', '/hindustani', '/carnatic', '/notation', '/games', '/practice', '/account', '/audio', '/separator/'];
+const ROUTES = ['/', '/lehra', '/hindustani', '/carnatic', '/notation', '/games', '/account'];
+// Google sign-in is online by nature; nothing else may go out
+const ONLINE_ONLY = /gstatic\.com\/firebasejs|googleapis\.com|firebaseapp\.com/;
 let failures = 0;
 const check = (ok, what, extra = '') => {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}${extra ? `  (${extra})` : ''}`);
@@ -28,10 +32,16 @@ const t0 = Date.now();
 const app = await electron.launch({
   ...(exe ? { executablePath: exe, args: [] } : { args: [root] }),
   cwd: root,
-  env: { ...process.env, SWARALAYA_USER_DATA: profile },
+  env: { ...process.env, SWARALAYA_USER_DATA: profile, SWARALAYA_NO_UPDATES: '1' },
 });
 try {
   const win = await app.firstWindow();
+  // Offline: anything that isn't the app itself is refused, and noted
+  const outside = [];
+  await win.context().route(url => !url.href.startsWith('http://localhost/'), route => {
+    outside.push(route.request().url());
+    return route.abort('internetdisconnected');
+  });
   const errors = [];
   win.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   win.on('pageerror', e => errors.push(String(e)));
@@ -43,11 +53,14 @@ try {
   for (const route of ROUTES) {
     errors.length = 0;
     const t = Date.now();
-    const res = await win.goto(`http://localhost${route}`);
+    await win.goto(`http://localhost${route}`);
     await win.waitForLoadState('load');
     await win.waitForTimeout(400);
-    const own = errors.filter(e => !/Failed to load resource: the server responded with a status of 503/.test(e));
-    check(res && res.ok(), `GET ${route}`, `${res && res.status()}, ${Date.now() - t} ms`);
+    // (with requests intercepted, Playwright gives no response object: the page reports its own status)
+    const status = await win.evaluate(() => performance.getEntriesByType('navigation')[0]?.responseStatus);
+    check(status === 200, `GET ${route}`, `${status}, ${Date.now() - t} ms`);
+    // a refused sign-in script is expected offline; the check at the end makes sure that is all that was refused
+    const own = errors.filter(e => !/ERR_INTERNET_DISCONNECTED/.test(e));
     check(own.length === 0, `no errors on ${route}`, own.slice(0, 3).join(' | '));
     if (shots) await win.screenshot({ path: join(shots, `${route.replace(/\W+/g, '_') || 'home'}.png`) });
   }
@@ -72,15 +85,38 @@ try {
     const small = await fetch('/assets/tanpura_06_01.wav', { headers: { Range: 'bytes=0-9' } });
     out.smallRange = small.status === 206 && (await small.arrayBuffer()).byteLength === 10;
     const aac = await fetch('/assets/Sitar_Teentaal_Basant.aac');
-    const buf = await aac.arrayBuffer();
-    const decoded = await ctx.decodeAudioData(buf);
+    const decoded = await ctx.decodeAudioData(await aac.arrayBuffer());
     out.decodedSeconds = Math.round(decoded.duration);
     out.health = await (await fetch('/health')).json();
-    out.status = (await fetch('/api/status')).status;
+    out.api = (await fetch('/api/status')).status;
+    out.removed = (await fetch('/separator/', { redirect: 'manual' })).type;
     out.notFound = (await fetch('/no-such-file')).status;
     out.traversal = (await fetch('/assets/..%2f..%2fpackage.json')).status;
-    out.labHealth = await (await fetch('/api/master/health')).json().catch(() => null);
     out.storage = (() => { localStorage.setItem('smoke', '1'); return localStorage.getItem('smoke'); })();
+    // MP3 export: the worker loads LAME from the app and checks its hash
+    out.mp3 = await new Promise(resolve => {
+      const w = new Worker('/public/js/lehra/mp3.worker.js');
+      w.onmessage = e => { resolve(e.data.type === 'error' ? e.data.message : e.data.type); w.terminate(); };
+      w.postMessage({ type: 'start', channels: 2, sr: 44100, kbps: 192 });
+      setTimeout(() => resolve('timeout'), 15000);
+    });
+    // PDF export (Notation Editor)
+    out.pdf = await new Promise(resolve => {
+      const s = document.createElement('script');
+      s.src = '/public/vendor/html2pdf.bundle.min.js';
+      s.onload = () => resolve(typeof window.html2pdf);
+      s.onerror = () => resolve('failed');
+      document.head.append(s);
+    });
+    // the tours' library, with its integrity hash
+    out.tour = await new Promise(resolve => {
+      const s = document.createElement('script');
+      s.src = '/public/vendor/driver.js.iife.js';
+      s.integrity = 'sha384-ZD4UAn12lO2plEJ4lonOHO0fRSCgq0VAuoDx6/rglijDjzDYIXgCexIVu3PFJpJf';
+      s.onload = () => resolve(typeof (window.driver && window.driver.js && window.driver.js.driver));
+      s.onerror = () => resolve('failed');
+      document.head.append(s);
+    });
     return out;
   });
   check(probe.secure, 'secure context (needed for the microphone and AudioWorklet)');
@@ -92,13 +128,16 @@ try {
   check(probe.smallRange, 'byte ranges on cached files');
   check(probe.decodedSeconds > 0, 'a lehra recording decodes', `${probe.decodedSeconds} s`);
   check(probe.health.status === 'ok', '/health');
-  check([200, 503].includes(probe.status), '/api/status answers', String(probe.status));
+  check(probe.api === 404, 'no server API in the app', String(probe.api));
+  check(probe.removed === 'opaqueredirect', 'the AI tools’ pages are gone (they lead home)', probe.removed);
   check(probe.notFound === 404, 'unknown paths are 404');
   check(probe.traversal === 404, 'no way out of the site folder', String(probe.traversal));
-  check(probe.labHealth && probe.labHealth.service === 'audio-lab', '/api/master/health answers as the Audio Lab',
-    probe.labHealth ? probe.labHealth.status : 'no answer');
   check(probe.storage === '1', 'localStorage works');
-  console.log(`\nstatus: separator ${probe.status === 200 ? 'ready' : 'not set up'}, audio lab ${probe.labHealth && probe.labHealth.status}`);
+  check(probe.mp3 === 'ready', 'MP3 export: LAME loads from the app and passes its hash check', probe.mp3);
+  check(probe.pdf === 'function', 'PDF export library loads from the app', probe.pdf);
+  check(probe.tour === 'function', 'the tours’ library loads from the app (integrity-checked)', probe.tour);
+  const needed = [...new Set(outside.filter(u => !ONLINE_ONLY.test(u)))];
+  check(needed.length === 0, 'nothing was needed from the internet', needed.slice(0, 3).join(' '));
 } finally {
   await app.close();
   rmSync(profile, { recursive: true, force: true });

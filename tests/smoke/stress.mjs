@@ -1,6 +1,6 @@
-// Hammer the app's request path for leaks and crashes: thousands of page-file,
-// audio and proxied Audio Lab requests, reporting memory before and after.
-//   node tests/smoke/stress.mjs [rounds] [profile dir with the Audio Lab set up]
+// Hammer the app's request path for leaks and crashes: thousands of page,
+// script and audio requests, reporting memory before and after.
+//   node tests/smoke/stress.mjs [rounds] [profile dir]
 import { _electron as electron } from 'playwright-core';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,14 +17,13 @@ const metrics = async () => {
 try {
   const win = await app.firstWindow();
   win.on('crash', () => { crashed = true; console.log('!! renderer crashed'); });
-  await win.goto('http://localhost/audio');
-  await win.waitForFunction(() => document.getElementById('alabServer')?.hidden, null, { timeout: 60000 }).catch(() => {});
+  await win.goto('http://localhost/lehra');
   console.log('before', await metrics());
   const t = Date.now();
   const r = await win.evaluate(async n => {
     let errors = 0, bytes = 0;
     for (let i = 0; i < n; i++) {
-      const urls = ['/public/js/main.js', '/assets/Sitar_Neel Taal_Bageshree_Double.aac', '/api/master/health', '/lehra'];
+      const urls = ['/public/js/main.js', '/assets/Sitar_Neel Taal_Bageshree_Double.aac', '/public/vendor/html2pdf.bundle.min.js', '/lehra'];
       const res = await Promise.all(urls.map(u => fetch(u, { cache: 'no-store' })));
       for (const x of res) {
         if (!x.ok) errors++;

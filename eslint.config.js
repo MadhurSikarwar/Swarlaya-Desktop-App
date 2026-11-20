@@ -11,7 +11,7 @@ const rules = {
 };
 
 module.exports = [
-  { ignores: ['web/**', 'engine/**', 'release/**', 'node_modules/**', '.cache/**'] },
+  { ignores: ['web/**', 'vendor/**', 'release/**', 'node_modules/**', '.cache/**'] },
   js.configs.recommended,
   {
     // main process, preload and the unit tests: Node, CommonJS

@@ -3,9 +3,9 @@
 // The website (github.com/MadhurSikarwar/Swarlaya-Music) stays the one place
 // the pages are written. This script builds it with its own static build
 // (tools/build-static.mjs, the same build Vercel runs) and copies the result
-// into web/, and the Audio Lab's Python code into engine/. Nothing in web/ or
-// engine/audio_lab/ is edited by hand: desktop-only behaviour lives in src/
-// and is added at runtime, so a sync never loses anything.
+// into web/, then makes it the desktop edition (scripts/desktop-edition.mjs:
+// the practice tools without the AI ones, and no CDN). Nothing in web/ is
+// edited by hand, so a sync never loses anything.
 //
 //   npm run sync-web                       uses ../webapp (the usual checkout)
 //   npm run sync-web -- path/to/webapp     any other checkout
@@ -14,13 +14,13 @@
 // web/SOURCE.json records which website commit the app was built from.
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative, resolve, sep } from 'node:path';
+import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { makeDesktopEdition } from './desktop-edition.mjs';
 
 const here = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const site = resolve(process.argv[2] || process.env.SWARALAYA_WEB || join(here, '..', 'webapp'));
 const webOut = join(here, 'web');
-const engineOut = join(here, 'engine', 'audio_lab');
 const buildDir = join(here, '.cache', 'web-build');
 
 if (!existsSync(join(site, 'tools', 'build-static.mjs'))) {
@@ -60,14 +60,8 @@ cpSync(buildDir, webOut, {
 });
 rmSync(buildDir, { recursive: true, force: true });
 
-// 2. The Audio Lab's Python service, without its tests, job data or Vercel-only parts.
-const labSrc = join(site, 'audio_lab');
-const labSkip = new Set(['tests', 'data', '__pycache__', 'Dockerfile', 'requirements-dev.txt']);
-rmSync(engineOut, { recursive: true, force: true });
-cpSync(labSrc, engineOut, {
-  recursive: true,
-  filter: src => !relative(labSrc, src).split(sep).some(part => labSkip.has(part)),
-});
+// 2. The desktop edition: no AI tools, and the CDN libraries from vendor/
+const edition = makeDesktopEdition(webOut, join(here, 'vendor'));
 
 writeFileSync(join(webOut, 'SOURCE.json'), JSON.stringify({
   repository: 'https://github.com/MadhurSikarwar/Swarlaya-Music',
@@ -86,4 +80,4 @@ let files = 0, bytes = 0;
   }
 })(webOut);
 console.log(`web/ now holds the website at ${commit ? commit.slice(0, 7) : 'an unknown commit'}: ${files} files, ${(bytes / 1048576).toFixed(1)} MB`);
-console.log(`engine/audio_lab/ copied from ${relative(here, labSrc) || labSrc}`);
+console.log(`desktop edition: AI tools taken off ${edition.pages} pages, ${edition.libs} libraries bundled`);
