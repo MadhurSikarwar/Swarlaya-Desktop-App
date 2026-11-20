@@ -98,8 +98,9 @@ const memory = new Map();   // file → Buffer (or the transformed body, see `tr
  * A Response for `file`: 200, 206 for a byte range, 416 for a bad one, 404 if
  * it is gone. `transform(buffer) → Buffer|string` rewrites small files once
  * (the app's own layer is added to HTML pages this way); its result is cached.
+ * `cache: false` for files that change or go away (a separation's results).
  */
-async function fileResponse(file, request, { transform = null, headers = {} } = {}) {
+async function fileResponse(file, request, { transform = null, headers = {}, cache = true } = {}) {
   let stat;
   try {
     stat = await fsp.stat(file);
@@ -118,11 +119,11 @@ async function fileResponse(file, request, { transform = null, headers = {} } = 
   const head = request.method === 'HEAD';
 
   if (stat.size <= MEMORY_LIMIT || transform) {
-    let body = memory.get(file);
+    let body = cache ? memory.get(file) : null;
     if (!body) {
       body = await fsp.readFile(file);
       if (transform) body = Buffer.from(transform(body));
-      memory.set(file, body);
+      if (cache) memory.set(file, body);
     }
     return sliceResponse(body, request, base, head);
   }
