@@ -12,6 +12,11 @@
 }
 
 .sd-dialog {
+  /* centred explicitly: the Stem Separator page's CSS reset removes the browser's own centring */
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  height: fit-content;
   width: min(620px, calc(100vw - 32px));
   max-height: calc(100vh - 48px);
   overflow: auto;

@@ -82,8 +82,11 @@ git add web engine && git commit -m "sync website @ <commit>"
 npm run dist:win      # release/Swaralaya-Setup-<version>.exe
 npm run dist:mac      # on a Mac: .dmg and .zip
 npm run dist:linux    # .AppImage and .deb
+npm run pack          # just the app folder (release/win-unpacked/), from the Electron in node_modules
 npm run smoke -- release/win-unpacked/Swaralaya.exe   # smoke-test the packaged app
 ```
+
+electron-builder downloads its NSIS and rcedit tools from GitHub release assets. On networks that block `release-assets.githubusercontent.com`, build the installers through the Release workflow instead. `npm run pack` still works there, without the exe icon: add `-c.win.signAndEditExecutable=false`.
 
 Pushing a tag such as `v1.0.1` makes GitHub Actions build all three and attach them to a draft release (`.github/workflows/release.yml`). Publishing that release is what installed apps update from.
 
