@@ -85,7 +85,7 @@
 .sd-link { background: none; border: 0; padding: 0; color: var(--sd-gold); text-decoration: underline; cursor: pointer; font: inherit; }
 
 .sd-card {
-  position: fixed; right: 20px; bottom: 20px; z-index: 2147483000;
+  position: fixed; right: 20px; bottom: calc(var(--bottom-ui, 0px) + 20px); z-index: 2147483000;
   display: flex; align-items: center; gap: 14px;
   max-width: min(520px, calc(100vw - 40px));
   padding: 14px 14px 14px 18px;
@@ -104,7 +104,7 @@
 .sd-x:hover { background: rgba(255, 255, 255, 0.07); color: var(--sd-text); }
 
 .sd-toasts {
-  position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);
+  position: fixed; left: 50%; bottom: calc(var(--bottom-ui, 0px) + 22px); transform: translateX(-50%);
   z-index: 2147483001; display: grid; gap: 8px; pointer-events: none;
 }
 .sd-toast {
@@ -129,5 +129,5 @@
 }
 @media (max-width: 560px) {
   .sd-feature { flex-direction: column; align-items: stretch; }
-  .sd-card { left: 12px; right: 12px; bottom: 12px; }
+  .sd-card { left: 12px; right: 12px; bottom: calc(var(--bottom-ui, 0px) + 12px); }
 }
