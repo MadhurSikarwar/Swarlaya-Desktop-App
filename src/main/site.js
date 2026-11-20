@@ -78,6 +78,8 @@ function createSite({ web, desktopUi, separator, audioLab, info = {} }) {
 
     const file = resolveFile(web, p);
     if (!file) return notFound();
+    // The Audio Lab page is opening: start its Python service now rather than on its first request
+    if (/^\/audio\/?$/.test(p) && audioLab.warm) audioLab.warm();
     const isHtml = path.extname(file).toLowerCase() === '.html';
     return fileResponse(file, request, isHtml ? { transform: injectDesktopLayer } : {});
   };

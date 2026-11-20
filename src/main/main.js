@@ -32,9 +32,13 @@ function start() {
     .replace(new RegExp(`\\s${app.getName()}\\/\\S+`, 'i'), '');
 
   const paths = appPaths(app);
+  let win = null;
+  const sendToPage = (channel, payload) => {
+    if (win && !win.isDestroyed()) win.webContents.send(channel, payload);
+  };
   const engine = createEngine({ paths, log: DEV ? console.log : () => {} });
   const separator = createSeparator({ paths, engine });
-  const audioLab = createAudioLab({ paths, engine });
+  const audioLab = createAudioLab({ paths, engine, onReady: () => sendToPage('audiolab:ready') });
   const site = createSite({
     web: paths.web,
     desktopUi: paths.desktopUi,
@@ -43,10 +47,6 @@ function start() {
     info: { version: app.getVersion() },
   });
 
-  let win = null;
-  const sendToPage = (channel, payload) => {
-    if (win && !win.isDestroyed()) win.webContents.send(channel, payload);
-  };
   engine.onProgress(p => sendToPage('engine:progress', p));
 
   app.on('second-instance', () => {
