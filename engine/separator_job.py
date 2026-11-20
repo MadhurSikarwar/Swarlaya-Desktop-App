@@ -47,6 +47,29 @@ def to_wav(src: Path, dst: Path) -> bool:
     return res.returncode == 0 and dst.exists()
 
 
+def relay(cmd) -> int:
+    """Run Demucs and pass its output on line by line (its progress bar rewrites
+    one line with \\r: each update is passed on as a line of its own).
+    Read through a pipe: a console-less child on Windows does not reliably
+    inherit this process's output otherwise."""
+    flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, creationflags=flags)
+    buf = b""
+    while True:
+        chunk = proc.stdout.read1(4096) if hasattr(proc.stdout, "read1") else proc.stdout.read(1)
+        if not chunk:
+            break
+        buf += chunk
+        parts = buf.replace(b"\r\n", b"\n").replace(b"\r", b"\n").split(b"\n")
+        buf = parts.pop()
+        for line in parts:
+            if line.strip():
+                print(line.decode("utf-8", "replace"), flush=True)
+    if buf.strip():
+        print(buf.decode("utf-8", "replace"), flush=True)
+    return proc.wait()
+
+
 def peaks(path: Path, resolution: int = 800):
     import numpy as np
     import soundfile as sf
@@ -96,10 +119,9 @@ def main():
     if args.two_stems:
         cmd += ["--two-stems", "vocals"]
     cmd.append(str(src))
-    flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-    proc = subprocess.run(cmd, creationflags=flags)
-    if proc.returncode != 0:
-        print(f"@@ERROR Demucs failed with exit code {proc.returncode}", flush=True)
+    code = relay(cmd)
+    if code != 0:
+        print(f"@@ERROR Demucs failed with exit code {code}", flush=True)
         return 1
 
     produced = model_dir / src.stem
