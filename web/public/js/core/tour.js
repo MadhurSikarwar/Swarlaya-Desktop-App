@@ -15,9 +15,9 @@ import { $ } from './dom.js';
 import { currentView, onEnterView, onLeaveView } from './navigation.js';
 import { toast } from './toast.js';
 
-const DRIVER_JS = 'https://cdn.jsdelivr.net/npm/driver.js@1.8.0/dist/driver.js.iife.js';
+const DRIVER_JS = '/public/vendor/driver.js.iife.js';
 const DRIVER_JS_HASH = 'sha384-ZD4UAn12lO2plEJ4lonOHO0fRSCgq0VAuoDx6/rglijDjzDYIXgCexIVu3PFJpJf';
-const DRIVER_CSS = 'https://cdn.jsdelivr.net/npm/driver.js@1.8.0/dist/driver.css';
+const DRIVER_CSS = '/public/vendor/driver.css';
 const DRIVER_CSS_HASH = 'sha384-XUGWln86d3kDvw/W1Qbii8QQyeWs2LcFYfGhYrmSZ0ZiXxowttKpfdhPdLE+WMFx';
 
 const OFFERED_KEY = 'swaralaya_tour_offered';
@@ -26,11 +26,11 @@ const OFFER_DELAY_MS = 1800;
 /** [selector, title, text] per step, for each view that has a tour. */
 export const TOURS = {
   'view-home': [
-    ['.site-nav', 'Your tools, one click away', 'The Lehra Player, Carnatic shruti and talam, the Notation Editor and the games — and AI Studio for the Stem Separator, Practise Along and the Audio Lab. The logo always brings you back here.'],
+    ['.site-nav', 'Your tools, one click away', 'The Lehra Player, Carnatic shruti and talam, the Notation Editor and the games. The logo always brings you back here.'],
     ['.tab-bar', 'Your tools, at your thumb', 'Home, the Lehra Player, Carnatic and the games are always here. All tools has everything else, grouped.'],
     ['#view-home .hero-actions', 'Start in one tap', 'Start a lehra straight away, or tune up first with the swar tuner.'],
     ['#resumeCard', 'Pick up where you left off', 'Your last lehra setup and today’s practice against your daily goal. One tap reopens the player exactly as you left it.'],
-    ['#view-home .tool-group', 'Choose a tool', 'The daily riyaz tools first; below them, writing compositions and the AI tools. Every card opens the tool itself.'],
+    ['#view-home .tool-group', 'Choose a tool', 'The daily riyaz tools first; below them, the Notation Editor. Every card opens the tool itself.'],
     ['#tunerBtn', 'Swar tuner', 'Sing or play into the microphone to see which swar you are on and how many cents sharp or flat. It follows the Sa of the page you are on.'],
     ['#accountBtn', 'Your progress', 'Your riyaz time, streak, daily goal and game scores — and an optional account to keep them across your devices.'],
     ['.footer-groups', 'Every page, grouped', 'Wherever you are on the site, these links jump straight to any tool.'],

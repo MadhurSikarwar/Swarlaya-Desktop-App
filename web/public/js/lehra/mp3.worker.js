@@ -9,7 +9,7 @@
  *   → { type: 'end' }                        ← { type: 'done', blob }
  *                                            ← { type: 'error', message }
  */
-const LAME_URL = 'https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js';
+const LAME_URL = '/public/vendor/lame.min.js';
 const LAME_SHA512 = 'xT0S/xXvkrfkRXGBPlzZPCAncnMK5c1N7slRkToUbv8Z901aUEuKO84tLy8dWU+3ew4InFEN7TebPaVMy2npZw==';
 const FRAMES_PER_CALL = 1152 * 32;
 

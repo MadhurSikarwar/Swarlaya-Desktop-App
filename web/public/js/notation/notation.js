@@ -528,7 +528,7 @@ function redo() {
 // 7. PDF/PNG Export
 // html2pdf is ~900 KB, so it's fetched the first time someone exports rather
 // than on every page load.
-const HTML2PDF_URL = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+const HTML2PDF_URL = '/public/vendor/html2pdf.bundle.min.js';
 let html2pdfLoading = null;
 
 function loadHtml2Pdf() {

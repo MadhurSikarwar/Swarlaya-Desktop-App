@@ -155,26 +155,6 @@
       <a class="nav-btn" href="/carnatic" data-target="view-carnatic" data-domain="carnatic" data-nav="carnatic">Carnatic</a>
       <a class="nav-btn" href="/notation" data-target="view-notation" data-domain="hindustani" data-nav="notation">Notation</a>
       <a class="nav-btn" href="/games" data-target="view-games" data-domain="games" data-nav="games">Games</a>
-      <div class="nav-menu">
-        <button type="button" class="nav-btn nav-menu-btn" id="studioMenuBtn" data-nav="studio" aria-expanded="false" aria-controls="studioMenu">
-          AI Studio
-          <svg class="nav-caret" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-        </button>
-        <div class="nav-dropdown" id="studioMenu" hidden>
-          <a class="nav-dropdown-item" href="/separator/" data-nav-item="separator">
-            <span class="nav-dropdown-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h4l2-9 5 18 4-9h5"/></svg></span>
-            <span><strong>Stem Separator</strong><small>Split a song into vocals, drums, bass and more</small></span>
-          </a>
-          <a class="nav-dropdown-item" href="/practice" data-target="view-practice" data-domain="stem" data-nav-item="practice">
-            <span class="nav-dropdown-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
-            <span><strong>Practise Along</strong><small>A separated song at your own Sa and tempo</small></span>
-          </a>
-          <a class="nav-dropdown-item" href="/audio" data-target="view-audio" data-domain="hindustani" data-nav-item="audio">
-            <span class="nav-dropdown-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></span>
-            <span><strong>Audio Lab</strong><small>Clean up and master a tabla recording</small></span>
-          </a>
-        </div>
-      </div>
     </nav>
     <div class="header-right">
       <button id="tunerBtn" class="header-icon-btn header-labelled" title="Swar tuner (microphone)" aria-label="Swar tuner">
@@ -215,12 +195,9 @@
         <button type="button" class="sheet-item" data-open-tuner><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v7a3 3 0 0 0 6 0V2"/><path d="M12 12v10"/><path d="M9 22h6"/></svg><span><strong>Swar Tuner</strong><small>Sing or play — see the swar</small></span></button>
         <a class="sheet-item" href="/games" data-target="view-games" data-domain="games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="6"/><path d="M6 12h4M8 10v4"/><circle cx="15.5" cy="11" r="1"/><circle cx="18" cy="13" r="1"/></svg><span><strong>Riyaz Games</strong><small>Ear training and laya</small></span></a>
       </div>
-      <p class="sheet-group-title">Compose &amp; produce</p>
+      <p class="sheet-group-title">Compose</p>
       <div class="sheet-group">
         <a class="sheet-item" href="/notation" data-target="view-notation" data-domain="hindustani"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg><span><strong>Notation Editor</strong><small>Bhatkhande &amp; Paluskar</small></span></a>
-        <a class="sheet-item" href="/separator/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l2-9 5 18 4-9h5"/></svg><span><strong>Stem Separator</strong><small>Split a song with AI</small></span></a>
-        <a class="sheet-item" href="/practice" data-target="view-practice" data-domain="stem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span><strong>Practise Along</strong><small>A separated song at your Sa</small></span></a>
-        <a class="sheet-item" href="/audio" data-target="view-audio" data-domain="hindustani"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg><span><strong>Audio Lab</strong><small>Master a tabla recording</small></span></a>
       </div>
       <p class="sheet-group-title">More</p>
       <div class="sheet-group">
@@ -237,7 +214,7 @@
     <div id="view-home" class="app-view active-view" data-nav="home">
       <div class="hero-section fade-up">
         <h1 class="hero-title">Free Indian Classical Music <span class="text-gradient">Practice Tools</span></h1>
-        <p class="hero-subtitle">Lehra player, tanpura drone, Carnatic shruti box, talam keeper, notation editor and ear-training games — everything you need for your daily riyaz, free and in your browser.</p>
+        <p class="hero-subtitle">Lehra player, tanpura drone, Carnatic shruti box, talam keeper, notation editor and ear-training games — everything you need for your daily riyaz, free and offline on your computer.</p>
         <div class="hero-actions">
           <a class="cta-primary" href="/lehra" data-target="view-lehra" data-domain="hindustani">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
@@ -310,8 +287,8 @@
 
       <section class="tool-group fade-up delay-2" aria-labelledby="homeCreateTitle">
         <div class="tool-group-head">
-          <h2 class="tool-group-title" id="homeCreateTitle">Compose &amp; produce</h2>
-          <p class="tool-group-sub">Write it down, learn from recordings, polish your own</p>
+          <h2 class="tool-group-title" id="homeCreateTitle">Compose</h2>
+          <p class="tool-group-sub">Write your compositions down, hear them, share them</p>
         </div>
         <div class="dashboard-grid home-tools">
         <a class="dashboard-card tool-card" href="/notation" data-target="view-notation" data-domain="hindustani">
@@ -319,20 +296,6 @@
           <div class="card-body">
             <h3>Notation Editor</h3>
             <p>Bhatkhande or Paluskar notation for tabla and vocal compositions; hear it, share it, print it.</p>
-          </div>
-        </a>
-        <a class="dashboard-card tool-card" href="/separator/">
-          <div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2-9 5 18 4-9h5"/></svg></div>
-          <div class="card-body">
-            <h3>AI Stem Separator</h3>
-            <p>Split any song into vocals, drums, bass and more, then Practise Along at your own Sa and tempo.</p>
-          </div>
-        </a>
-        <a class="dashboard-card tool-card" href="/audio" data-target="view-audio" data-domain="hindustani">
-          <div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></div>
-          <div class="card-body">
-            <h3>Audio Lab</h3>
-            <p>Clean up, mix and master a tabla recording with a lehra for Reels, Shorts and YouTube.</p>
           </div>
         </a>
         </div>
@@ -355,7 +318,6 @@
           <li><strong>Talam Keeper</strong> Metronome for Adi tala, Rupaka, Misra Chapu, Khanda Chapu and all 35 suladi talas with kalai and nadai subdivisions.</li>
           <li><strong>Bhatkhande Notation Editor</strong> Write, play and export tabla compositions, bandish and vocal compositions in Bhatkhande or Paluskar notation, in English or Hindi.</li>
           <li><strong>Swar Ear Training</strong> Identify swars by ear against a Sa drone with Swar Pehchaan; improve tabla timing with Sam Pakdo.</li>
-          <li><strong>AI Stem Separator</strong> Separate vocals, tabla, harmonium, sitar or any instrument from audio, then practise along at your own Sa and tempo.</li>
         </ul>
       </section>
     </div>
@@ -476,7 +438,7 @@
     <div id="view-hindustani" class="app-view" style="display: none;" data-domain="hindustani" data-nav="hindustani">
       <div class="hero-section fade-up">
         <div role="heading" aria-level="1" class="hero-title">Hindustani <span class="text-gradient">Music Suite</span></div>
-        <p class="hero-subtitle">Free tools for Hindustani riyaz: tabla practice lehra, tanpura drone, Bhatkhande notation editor and AI song accompaniment — all in your browser.</p>
+        <p class="hero-subtitle">Free tools for Hindustani riyaz: tabla practice lehra, tanpura drone, Bhatkhande notation editor — all offline on your computer.</p>
       </div>
       <div class="dashboard-grid">
         <a class="dashboard-card fade-up delay-1" href="/lehra" data-target="view-lehra" data-domain="hindustani">
@@ -495,24 +457,6 @@
           <div class="card-body">
             <h2>Notation Editor</h2>
             <p>Write tabla compositions, bandish and vocal notation in Bhatkhande or Paluskar style, play them back and export as PDF.</p>
-          </div>
-        </a>
-        <a class="dashboard-card fade-up delay-3" href="/separator/">
-          <div class="card-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
-          </div>
-          <div class="card-body">
-            <h2>Practise Along</h2>
-            <p>Separate any song, then play its accompaniment at your own Sa and tempo.</p>
-          </div>
-        </a>
-        <a class="dashboard-card fade-up delay-4" href="/audio" data-target="view-audio">
-          <div class="card-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3"></path><path d="M1 14h6M9 8h6M17 16h6"></path></svg>
-          </div>
-          <div class="card-body">
-            <h2>Audio Lab</h2>
-            <p>Clean up, mix and master a raw tabla recording with a lehra for Reels, Shorts and YouTube &mdash; three versions to compare by ear.</p>
           </div>
         </a>
       </div>
@@ -933,11 +877,6 @@
       <div class="hero-section fade-up">
         <div role="heading" aria-level="1" class="hero-title">Practise <span class="text-gradient">Along</span></div>
         <p class="hero-subtitle" id="practiceTitle">The accompaniment of your song, at your Sa and your tempo.</p>
-        <nav class="studio-switch" aria-label="AI Studio">
-          <a href="/separator/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l2-9 5 18 4-9h5"/></svg>Separate<span class="studio-switch-step" aria-hidden="true">1</span></a>
-          <a href="/practice" data-target="view-practice" data-domain="stem" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Practise Along<span class="studio-switch-step" aria-hidden="true">2</span></a>
-          <a href="/audio" data-target="view-audio" data-domain="hindustani"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Audio Lab</a>
-        </nav>
       </div>
 
       <section class="control-panel practice-panel">
@@ -1033,11 +972,6 @@
       <div class="hero-section fade-up">
         <div role="heading" aria-level="1" class="hero-title">Audio <span class="text-gradient">Lab</span></div>
         <p class="hero-subtitle">Drop in a raw tabla recording &mdash; or record one here &mdash; add a lehra, and get it back cleaned, mixed and matched to Reels, Shorts or YouTube loudness, in three versions to compare by ear.</p>
-        <nav class="studio-switch" aria-label="AI Studio">
-          <a href="/separator/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l2-9 5 18 4-9h5"/></svg>Separate<span class="studio-switch-step" aria-hidden="true">1</span></a>
-          <a href="/practice" data-target="view-practice" data-domain="stem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Practise Along<span class="studio-switch-step" aria-hidden="true">2</span></a>
-          <a href="/audio" data-target="view-audio" data-domain="hindustani" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Audio Lab</a>
-        </nav>
       </div>
 
       <section class="control-panel alab-panel alab-server" id="alabServer" aria-live="polite">
@@ -1693,14 +1627,6 @@
         <h2 id="footCreate">Compose</h2>
         <div class="footer-nav">
           <a href="/notation" data-target="view-notation" data-domain="hindustani">Notation Editor</a>
-        </div>
-      </nav>
-      <nav class="footer-group" aria-labelledby="footStudio">
-        <h2 id="footStudio">AI Studio</h2>
-        <div class="footer-nav">
-          <a href="/separator/">Stem Separator</a>
-          <a href="/practice" data-target="view-practice" data-domain="stem">Practise Along</a>
-          <a href="/audio" data-target="view-audio" data-domain="hindustani">Audio Lab</a>
         </div>
       </nav>
       <nav class="footer-group" aria-labelledby="footYou">
