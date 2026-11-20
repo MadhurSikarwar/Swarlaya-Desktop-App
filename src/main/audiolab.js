@@ -66,8 +66,9 @@ function createAudioLab({ paths, engine, onReady = () => {} }) {
         if (logLines.length > 60) logLines.shift();
       },
     });
-    const svc = { child: proc.child, port, up: false, log: logLines };
+    const svc = { child: proc.child, port, up: false, exited: false, log: logLines };
     proc.done.then(({ code, error }) => {
+      svc.exited = true;
       if (service === svc) service = null;
       if (!svc.up || code) {
         lastError = error ? error.message : `The Audio Lab stopped (exit code ${code}). ${logLines.slice(-5).join(' ')}`;
@@ -75,7 +76,7 @@ function createAudioLab({ paths, engine, onReady = () => {} }) {
     });
     svc.ready = (async () => {
       const deadline = Date.now() + START_TIMEOUT_MS;
-      while (Date.now() < deadline && service === svc) {
+      while (Date.now() < deadline && !svc.exited) {
         try {
           const res = await fetch(`http://127.0.0.1:${port}${PREFIX}/health`, { signal: AbortSignal.timeout(2000) });
           if (res.ok) {
@@ -93,12 +94,17 @@ function createAudioLab({ paths, engine, onReady = () => {} }) {
     return svc;
   }
 
-  /** The running service (started if needed), or null if it can't run here. */
-  async function ensure() {
-    if (service) return service;
-    const svc = await start();
-    if (svc) service = svc;
-    return svc;
+  /** The running service (started if needed, once however many requests ask at the same time), or null. */
+  let starting = null;
+  function ensure() {
+    if (service) return Promise.resolve(service);
+    if (!starting) {
+      starting = start().then(svc => {
+        if (svc && !svc.exited) service = svc;
+        return svc;
+      }).finally(() => { starting = null; });
+    }
+    return starting;
   }
 
   /** Start it in the background (the Audio Lab page is opening). */

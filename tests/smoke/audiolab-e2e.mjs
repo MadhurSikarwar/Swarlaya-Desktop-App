@@ -23,6 +23,9 @@ let ok = false;
 try {
   const win = await app.firstWindow();
   await win.waitForLoadState('load');
+  win.on('crash', () => console.log('!! renderer crashed'));
+  win.on('console', m => { if (m.type() === 'error') console.log('console error:', m.text()); });
+  app.process().stderr.on('data', d => process.stderr.write(`[app] ${d}`));
 
   let status = await win.evaluate(() => window.swaralayaDesktop.engineStatus(true));
   console.log('audio lab ready:', status.features.audiolab.ready, status.features.audiolab.missing.join(', '));
@@ -60,22 +63,31 @@ try {
     const created = await res.json();
     if (!res.ok) return { error: created };
     const id = created.id || created.job_id;
-    const wait = async () => {
-      for (let i = 0; i < 600; i++) {
-        const j = await (await fetch(`/api/master/jobs/${id}`)).json();
-        if (['done', 'error', 'failed', 'analysed', 'completed'].includes(j.status)) return j;
+    const wait = async jobId => {
+      for (let i = 0; i < 300; i++) {
+        const j = await (await fetch(`/api/master/jobs/${jobId}`)).json();
+        if (['done', 'error', 'failed'].includes(j.status)) return j;
         await new Promise(r => setTimeout(r, 1000));
       }
       return { status: 'timeout' };
     };
-    const analysed = await wait();
+    const analysed = await wait(id);
     const m = await fetch(`/api/master/jobs/${id}/master`, { method: 'POST', body: (() => { const f = new FormData(); f.append('options', '{}'); return f; })() });
-    const mastered = m.ok ? await wait() : { status: `master ${m.status}`, body: await m.text() };
-    const files = Object.keys(mastered.files || {});
+    // mastering an analysed upload is a new job of its own
+    const mBody = await m.json().catch(() => null);
+    const masterId = m.ok && mBody ? (mBody.id || mBody.job_id) : null;
+    const mastered = masterId ? await wait(masterId) : { status: `master ${m.status}`, body: mBody };
+    // the report lists each version's files (report.variants.<name>.files)
+    const variants = (mastered.report && mastered.report.variants) || {};
+    const files = Object.values(variants).flatMap(v => Object.values(v.files || {}));
     let fileStatus = null;
-    if (files.length) fileStatus = (await fetch(`/api/master/jobs/${id}/files/${encodeURIComponent(files[0])}`)).status;
-    const del = (await fetch(`/api/master/jobs/${id}`, { method: 'DELETE' })).status;
-    return { id, analysed: analysed.status, mastered: mastered.status, error: mastered.error, files, fileStatus, del };
+    if (files.length) {
+      const res = await fetch(`/api/master/jobs/${masterId}/files/${encodeURIComponent(files[0])}`, { headers: { Range: 'bytes=0-1023' } });
+      fileStatus = res.ok ? 200 : res.status;
+    }
+    const del = [(await fetch(`/api/master/jobs/${id}`, { method: 'DELETE' })).status,
+      masterId && (await fetch(`/api/master/jobs/${masterId}`, { method: 'DELETE' })).status];
+    return { id, reportKeys: Object.keys(mastered.report || {}).slice(0, 12), analysed: analysed.status, mastered: mastered.status, error: mastered.error, versions: Object.keys(variants), files, fileStatus, del };
   }, b64);
   console.log(result);
   ok = found && !result.error && result.files && result.files.length > 0 && result.fileStatus === 200;
