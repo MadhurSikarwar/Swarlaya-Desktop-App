@@ -2,7 +2,7 @@
 // Swaralaya for desktop: the website in its own window, with the parts that
 // need a server (the Stem Separator, the Audio Lab) running on this computer.
 const path = require('node:path');
-const { app, BrowserWindow, Menu, ipcMain, net, protocol, session, shell, systemPreferences } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, net, session, shell, systemPreferences } = require('electron');
 const { appPaths } = require('./paths');
 const { ORIGIN, createSite } = require('./site');
 const windowState = require('./window-state');
