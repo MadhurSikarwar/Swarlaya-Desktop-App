@@ -1,0 +1,128 @@
+/* The app's own bits on top of the website: the engine panel, set-up cards and
+   toasts. Same look as the site (its colour tokens, with fallbacks for the Stem
+   Separator page, which has its own stylesheet). Everything is prefixed sd-. */
+.sd-dialog, .sd-card, .sd-toasts {
+  --sd-gold: var(--gold, #f5a623);
+  --sd-bg: #14110d;
+  --sd-text: var(--text-primary, #ede0cc);
+  --sd-sub: var(--text-sub, #86775f);
+  --sd-border: var(--border-gold, rgba(245, 166, 35, 0.32));
+  font-family: 'Outfit', 'Inter', system-ui, sans-serif;
+  color: var(--sd-text);
+}
+
+.sd-dialog {
+  width: min(620px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+  padding: 26px 28px 22px;
+  border: 1px solid var(--sd-border);
+  border-radius: 20px;
+  background: var(--sd-bg);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 50px rgba(245, 166, 35, 0.1);
+}
+.sd-dialog.sd-small { width: min(420px, calc(100vw - 32px)); }
+.sd-dialog::backdrop { background: rgba(5, 4, 3, 0.72); backdrop-filter: blur(3px); }
+.sd-dialog h2 {
+  margin: 0 0 6px;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 1.35rem;
+  color: var(--sd-gold);
+  letter-spacing: 0.03em;
+}
+.sd-dialog h3 { margin: 0 0 4px; font-size: 1rem; display: flex; align-items: center; gap: 10px; }
+.sd-dialog p { margin: 0; line-height: 1.5; }
+.sd-sub { color: var(--sd-sub); font-size: 0.92rem; margin-bottom: 14px !important; }
+
+.sd-features { display: grid; gap: 12px; margin: 16px 0; }
+.sd-feature {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 14px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+}
+.sd-feature p { font-size: 0.88rem; color: var(--sd-sub); }
+.sd-feature .sd-missing { font-size: 0.8rem; margin-top: 4px; word-break: break-all; }
+.sd-pill {
+  font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
+  padding: 2px 9px; border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08); color: var(--sd-sub);
+}
+.sd-pill.ok { background: rgba(80, 200, 120, 0.16); color: #7fdc9c; }
+.sd-pill.busy { background: rgba(245, 166, 35, 0.16); color: var(--sd-gold); }
+
+.sd-progress { margin: 4px 0 14px; }
+.sd-stage { font-size: 0.9rem; margin-bottom: 8px !important; color: var(--sd-gold); }
+.sd-log {
+  margin: 0; height: 170px; overflow: auto;
+  padding: 10px 12px; border-radius: 10px;
+  background: #0a0907; border: 1px solid rgba(255, 255, 255, 0.06);
+  font: 0.75rem/1.45 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  color: #b9ab93; white-space: pre-wrap; word-break: break-all;
+}
+.sd-python { font-size: 0.85rem; color: var(--sd-sub); margin: 6px 0 16px !important; }
+.sd-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+.sd-btn {
+  flex: none;
+  font: 600 0.88rem 'Outfit', system-ui, sans-serif;
+  padding: 9px 18px; border-radius: 99px; cursor: pointer;
+  border: 1px solid transparent;
+  background: linear-gradient(135deg, var(--sd-gold), #e8572a);
+  color: #1a1208;
+  transition: transform 0.15s, filter 0.15s;
+}
+.sd-btn:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+.sd-btn:disabled { opacity: 0.45; cursor: default; }
+.sd-btn.sd-ghost { background: transparent; border-color: var(--sd-border); color: var(--sd-text); }
+.sd-btn:focus-visible, .sd-link:focus-visible, .sd-x:focus-visible { outline: 2px solid var(--sd-gold); outline-offset: 2px; }
+.sd-link { background: none; border: 0; padding: 0; color: var(--sd-gold); text-decoration: underline; cursor: pointer; font: inherit; }
+
+.sd-card {
+  position: fixed; right: 20px; bottom: 20px; z-index: 2147483000;
+  display: flex; align-items: center; gap: 14px;
+  max-width: min(520px, calc(100vw - 40px));
+  padding: 14px 14px 14px 18px;
+  border: 1px solid var(--sd-border); border-radius: 16px;
+  background: rgba(20, 17, 13, 0.97);
+  box-shadow: 0 16px 50px rgba(0, 0, 0, 0.55);
+  animation: sd-in 0.25s ease-out;
+}
+.sd-card.sd-inline { position: static; max-width: none; margin-bottom: 12px; box-shadow: none; animation: none; }
+.sd-card-text { display: grid; gap: 3px; font-size: 0.88rem; }
+.sd-card-text span { color: var(--sd-sub); }
+.sd-x {
+  flex: none; width: 28px; height: 28px; border-radius: 50%;
+  border: 0; background: transparent; color: var(--sd-sub); font-size: 1.2rem; line-height: 1; cursor: pointer;
+}
+.sd-x:hover { background: rgba(255, 255, 255, 0.07); color: var(--sd-text); }
+
+.sd-toasts {
+  position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);
+  z-index: 2147483001; display: grid; gap: 8px; pointer-events: none;
+}
+.sd-toast {
+  pointer-events: auto;
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 10px 10px 16px; border-radius: 12px;
+  background: #1d1913; border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  font-size: 0.9rem; animation: sd-in 0.2s ease-out;
+}
+.sd-toast.ok { border-color: rgba(127, 220, 156, 0.35); }
+.sd-toast.err { border-color: rgba(232, 87, 42, 0.5); }
+.sd-toast button:not(.sd-x) {
+  border: 0; background: none; color: var(--sd-gold); font: 600 0.85rem 'Outfit', system-ui, sans-serif; cursor: pointer;
+}
+
+@keyframes sd-in { from { opacity: 0; transform: translateY(8px); } }
+.sd-toasts .sd-toast { animation-name: sd-in; }
+@media (prefers-reduced-motion: reduce) {
+  .sd-card, .sd-toast { animation: none; }
+  .sd-btn { transition: none; }
+}
+@media (max-width: 560px) {
+  .sd-feature { flex-direction: column; align-items: stretch; }
+  .sd-card { left: 12px; right: 12px; bottom: 12px; }
+}

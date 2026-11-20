@@ -14,7 +14,7 @@ const path = require('node:path');
 const { Readable } = require('node:stream');
 
 const SPA_ROUTES = new Set(['lehra', 'hindustani', 'carnatic', 'notation', 'practice', 'games', 'account', 'audio']);
-const ROOT_FILES = new Set(['sw.js', 'manifest.json', 'favicon.ico']);
+const ROOT_FILES = new Set(['sw.js', 'manifest.json', 'favicon.ico', 'SOURCE.json']);
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.txt': 'text/plain; charset=utf-8',
