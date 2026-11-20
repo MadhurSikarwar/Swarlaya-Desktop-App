@@ -11,8 +11,6 @@ const PAGES = [
   ['Carnatic', '/carnatic'],
   ['Notation Editor', '/notation'],
   ['Riyaz Games', '/games'],
-  ['Stem Separator', '/separator/'],
-  ['Audio Lab', '/audio'],
   ['Your Progress', '/account'],
 ];
 
@@ -51,13 +49,6 @@ function buildMenu({ getWindow, dev, origin }) {
         { type: 'separator' },
         { role: 'togglefullscreen' },
         ...(dev ? [{ type: 'separator' }, { role: 'toggleDevTools' }] : []),
-      ],
-    },
-    {
-      label: 'Engine',
-      submenu: [
-        { label: 'AI engine (Separator, Audio Lab)…', click: send('engine:open-panel') },
-        { label: 'Open data folder', click: () => shell.openPath(app.getPath('userData')) },
       ],
     },
     { role: 'windowMenu' },

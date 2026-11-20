@@ -1,15 +1,12 @@
 'use strict';
-// Swaralaya for desktop: the website in its own window, with the parts that
-// need a server (the Stem Separator, the Audio Lab) running on this computer.
+// Swaralaya for desktop: the practice tools in their own window, complete in
+// the installer: every page, recording and library is inside the app.
 const path = require('node:path');
 const { app, BrowserWindow, Menu, ipcMain, net, session, shell, systemPreferences } = require('electron');
 const { appPaths } = require('./paths');
 const { ORIGIN, createSite } = require('./site');
 const windowState = require('./window-state');
 const { buildMenu } = require('./menu');
-const { createSeparator } = require('./separator');
-const { createAudioLab } = require('./audiolab');
-const { createEngine } = require('./engine');
 const { setupDownloads } = require('./downloads');
 const { startUpdates } = require('./updater');
 
@@ -40,18 +37,7 @@ function start() {
   const sendToPage = (channel, payload) => {
     if (win && !win.isDestroyed()) win.webContents.send(channel, payload);
   };
-  const engine = createEngine({ paths, log: DEV ? console.log : () => {} });
-  const separator = createSeparator({ paths, engine });
-  const audioLab = createAudioLab({ paths, engine, onReady: () => sendToPage('audiolab:ready') });
-  const site = createSite({
-    web: paths.web,
-    desktopUi: paths.desktopUi,
-    separator,
-    audioLab,
-    info: { version: app.getVersion() },
-  });
-
-  engine.onProgress(p => sendToPage('engine:progress', p));
+  const site = createSite({ web: paths.web, desktopUi: paths.desktopUi, info: { version: app.getVersion() } });
 
   app.on('second-instance', () => {
     if (!win) return;
@@ -63,13 +49,6 @@ function start() {
     // http://localhost/ is the app itself (site.js); any other http address goes out as usual.
     session.defaultSession.protocol.handle('http', async request => {
       const url = new URL(request.url);
-      if (url.hostname === 'localhost' && url.port === '8100' && url.pathname === '/api/master/health') {
-        // The Audio Lab page first looks for a developer's own service on :8100. Tell it,
-        // without an error in the console, to use the app's (/api/master) instead.
-        return new Response(JSON.stringify({ service: 'audio-lab', status: 'elsewhere' }), {
-          headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': ORIGIN, 'Cache-Control': 'no-store' },
-        });
-      }
       if (url.hostname !== 'localhost' || url.port !== '') {
         try {
           return await net.fetch(request, { bypassCustomProtocolHandlers: true });
@@ -88,15 +67,11 @@ function start() {
 
     setupPermissions(session.defaultSession);
     setupDownloads(session.defaultSession, { sendToPage });
-    registerIpc({ engine, sendToPage });
+    registerIpc();
 
     win = createWindow(paths);
     startUpdates({ sendToPage, log: console.log });
     Menu.setApplicationMenu(buildMenu({ getWindow: () => win, dev: DEV, origin: ORIGIN }));
-
-    // Find Python and what it has in the background, once the page is up:
-    // the separator and Audio Lab pages then know at once whether they can run.
-    win.webContents.once('did-finish-load', () => setTimeout(() => engine.status().catch(() => {}), 1500));
 
     app.on('activate', () => {
       if (BrowserWindow.getAllWindows().length === 0) win = createWindow(paths);
@@ -105,16 +80,6 @@ function start() {
 
   app.on('window-all-closed', () => {
     if (process.platform !== 'darwin') app.quit();
-  });
-
-  let quitting = false;
-  app.on('before-quit', event => {
-    if (quitting) return;
-    quitting = true;
-    event.preventDefault();
-    // Stop the Python helpers (and anything they started) before leaving.
-    Promise.allSettled([separator.shutdown(), audioLab.shutdown(), engine.shutdown()])
-      .finally(() => app.exit(0));
   });
 }
 
@@ -214,7 +179,7 @@ const ALLOWED_PERMISSIONS = new Set(['media', 'notifications', 'fullscreen', 'cl
   'clipboard-read', 'speaker-selection', 'idle-detection', 'window-management', 'pointerLock', 'screen-wake-lock']);
 
 function setupPermissions(ses) {
-  // The microphone (tuner, riyaz recorder, Audio Lab recording) and the other
+  // The microphone (tuner, riyaz recorder) and the other
   // things the pages ask for, granted to the app's own pages only.
   ses.setPermissionRequestHandler((wc, permission, callback, details) => {
     const ok = ALLOWED_PERMISSIONS.has(permission) && isOurs(details.requestingUrl || wc.getURL());
@@ -228,15 +193,11 @@ function setupPermissions(ses) {
     ALLOWED_PERMISSIONS.has(permission) && (requestingOrigin === ORIGIN || requestingOrigin === `${ORIGIN}/`));
 }
 
-function registerIpc({ engine }) {
+function registerIpc() {
   ipcMain.handle('desktop:info', () => ({
     version: app.getVersion(),
     platform: process.platform,
     arch: process.arch,
     electron: process.versions.electron,
   }));
-  ipcMain.handle('engine:status', (_e, opts) => engine.status(opts));
-  ipcMain.handle('engine:install', (_e, feature) => engine.install(feature));
-  ipcMain.handle('engine:cancel', () => engine.cancelInstall());
-  ipcMain.handle('shell:open-python-download', () => shell.openExternal('https://www.python.org/downloads/'));
 }

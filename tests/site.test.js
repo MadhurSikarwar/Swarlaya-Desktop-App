@@ -27,17 +27,7 @@ write('SOURCE.json', '{"commit":"abc"}');
 fs.writeFileSync(path.join(web, '..', 'secret.txt'), 'nope');
 fs.writeFileSync(path.join(ui, 'boot.js'), '/* boot */');
 
-const calls = [];
-const site = createSite({
-  web,
-  desktopUi: ui,
-  separator: { handle: async (req, url) => { calls.push(['sep', req.method, url.pathname]); return new Response('sep'); } },
-  audioLab: {
-    handle: async (req, url) => { calls.push(['lab', req.method, url.pathname]); return new Response('lab'); },
-    warm: () => calls.push(['warm']),
-  },
-  info: { version: '9.9.9' },
-});
+const site = createSite({ web, desktopUi: ui, info: { version: '9.9.9' } });
 const get = (p, init) => site(new Request(`http://localhost${p}`, init));
 
 test.after(() => {
@@ -109,23 +99,12 @@ test('scripts, ranges, 404s and the app layer', async () => {
   assert.equal((await get('/', { method: 'POST' })).status, 405);
 });
 
-test('APIs go to the separator and the Audio Lab; others are refused', async () => {
-  calls.length = 0;
-  assert.equal(await (await get('/api/status')).text(), 'sep');
-  assert.equal(await (await get('/api/master/health')).text(), 'lab');
-  assert.equal(await (await get('/api/separate', { method: 'POST', body: 'x', headers: { Origin: 'http://localhost' } })).text(), 'sep');
-  assert.deepEqual(calls, [['sep', 'GET', '/api/status'], ['lab', 'GET', '/api/master/health'], ['sep', 'POST', '/api/separate']]);
-
-  // a page from anywhere else may not start work here
-  assert.equal((await get('/api/separate', { method: 'POST', body: 'x', headers: { Origin: 'https://evil.example' } })).status, 403);
-  assert.equal((await get('/api/master/jobs', { method: 'POST', body: 'x', headers: { Origin: 'https://evil.example' } })).status, 403);
-
-  const health = await (await get('/health')).json();
-  assert.deepEqual(health, { status: 'ok', server: 'desktop', version: '9.9.9' });
-});
-
-test('opening the Audio Lab page starts its service early', async () => {
-  calls.length = 0;
-  await get('/audio');
-  assert.deepEqual(calls, [['warm']]);
+test('no server features: the API is gone and the AI tools’ pages lead home', async () => {
+  for (const p of ['/api/status', '/api/separate', '/api/master/health']) assert.equal((await get(p)).status, 404, p);
+  for (const p of ['/separator/', '/separator', '/audio', '/practice', '/practice?job=x', '/separator/_next/x.js']) {
+    const res = await get(p);
+    assert.equal(res.status, 302, p);
+    assert.equal(res.headers.get('location'), '/');
+  }
+  assert.deepEqual(await (await get('/health')).json(), { status: 'ok', server: 'desktop', version: '9.9.9' });
 });

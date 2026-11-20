@@ -9,16 +9,18 @@
 // and scores from one launch to the next. Google sign-in accepts it too:
 // localhost is one of a Firebase project's authorised domains.
 //
-//   /api/master/…            the Audio Lab, proxied to its local Python service
-//   /api/status, /api/…      the Stem Separator's API (separator.js), the same
-//                            contract as the C++ server's StemController
-//   /__desktop/…             the app's own small layer on top of the pages
-//   everything else          the website (static.js)
+//   /__desktop/…   the app's own small layer on top of the pages
+//   /api/…         nothing: the app has no server features
+//   everything else  the website's practice tools (static.js)
+//
+// The desktop edition has no AI tools (scripts/desktop-edition.mjs); an old
+// link or bookmark to one of their pages lands on the home page instead.
 const path = require('node:path');
 const { fileResponse, json, notFound, resolveFile, safeJoin } = require('./static');
 
 const ORIGIN = 'http://localhost';
 const DESKTOP_PREFIX = '/__desktop/';
+const REMOVED = /^\/(?:separator|audio|practice)(?:\/.*)?$/;
 
 /**
  * The app's layer, added to the top of every page's <head>: boot.js must run
@@ -40,36 +42,17 @@ function injectDesktopLayer(html) {
   return text.slice(0, at) + INJECT + text.slice(at);
 }
 
-/** Whether a request comes from the app's own pages (not, say, a sign-in popup). */
-function fromOurPages(request) {
-  const origin = request.headers.get('origin');
-  return !origin || origin === ORIGIN || origin === 'null';
-}
-
-function createSite({ web, desktopUi, separator, audioLab, info = {} }) {
+function createSite({ web, desktopUi, info = {} }) {
   return async function handle(request) {
     const url = new URL(request.url);
     const p = url.pathname;
 
-    if (p === '/health' || p === '/api/health') {
-      return json(200, { status: 'ok', server: 'desktop', version: info.version || null });
-    }
-
-    if (p === '/api/master' || p.startsWith('/api/master/')) {
-      if (!fromOurPages(request)) return json(403, { error: 'Not allowed from this page.' });
-      return audioLab.handle(request, url);
-    }
-
-    if (p.startsWith('/api/')) {
-      if (request.method !== 'GET' && request.method !== 'HEAD' && !fromOurPages(request)) {
-        return json(403, { error: 'Not allowed from this page.' });
-      }
-      return separator.handle(request, url);
-    }
-
+    if (p === '/health') return json(200, { status: 'ok', server: 'desktop', version: info.version || null });
+    if (p.startsWith('/api/')) return json(404, { error: 'Not available in the desktop app.' });
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       return new Response('Method not allowed', { status: 405 });
     }
+    if (REMOVED.test(p)) return new Response(null, { status: 302, headers: { Location: '/' } });
 
     if (p.startsWith(DESKTOP_PREFIX)) {
       const file = safeJoin(desktopUi, p.slice(DESKTOP_PREFIX.length));
@@ -78,8 +61,6 @@ function createSite({ web, desktopUi, separator, audioLab, info = {} }) {
 
     const file = resolveFile(web, p);
     if (!file) return notFound();
-    // The Audio Lab page is opening: start its Python service now rather than on its first request
-    if (/^\/audio\/?$/.test(p) && audioLab.warm) audioLab.warm();
     const isHtml = path.extname(file).toLowerCase() === '.html';
     return fileResponse(file, request, isHtml ? { transform: injectDesktopLayer } : {});
   };

@@ -1,8 +1,0 @@
-# Stem Separator (Demucs), installed by the app into its own Python environment
-# when you choose "Set up" on the Stem Separator page. torch and torchaudio are
-# installed first, CPU builds, by the app itself (see src/main/engine.js).
-demucs==4.0.1
-soundfile>=0.12
-lameenc>=1.4
-# decodes video and m4a/aac uploads when the computer has no ffmpeg
-imageio-ffmpeg>=0.6
