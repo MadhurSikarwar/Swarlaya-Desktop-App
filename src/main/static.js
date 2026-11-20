@@ -23,7 +23,7 @@ const TYPES = {
   '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.wasm': 'application/wasm',
   '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.zip': 'application/zip',
 };
-const MEMORY_LIMIT = 2 * 1024 * 1024;   // files up to this size are cached in memory
+const MEMORY_LIMIT = 512 * 1024;   // files up to this size (scripts, styles, pages) are kept in memory
 
 const contentType = file => TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream';
 

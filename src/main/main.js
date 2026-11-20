@@ -15,6 +15,9 @@ const { setupDownloads } = require('./downloads');
 const DEV = process.argv.includes('--dev') || !app.isPackaged;
 const BACKGROUND = '#090806';   // the site's --bg-deep: no white flash while the first page paints
 
+// A separate profile for tests (must be set before anything reads userData)
+if (process.env.SWARALAYA_USER_DATA) app.setPath('userData', path.resolve(process.env.SWARALAYA_USER_DATA));
+
 // One window, one app: a second launch brings the first one forward instead.
 if (!app.requestSingleInstanceLock()) {
   app.quit();
@@ -59,8 +62,19 @@ function start() {
     // http://localhost/ is the app itself (site.js); any other http address goes out as usual.
     session.defaultSession.protocol.handle('http', async request => {
       const url = new URL(request.url);
+      if (url.hostname === 'localhost' && url.port === '8100' && url.pathname === '/api/master/health') {
+        // The Audio Lab page first looks for a developer's own service on :8100. Tell it,
+        // without an error in the console, to use the app's (/api/master) instead.
+        return new Response(JSON.stringify({ service: 'audio-lab', status: 'elsewhere' }), {
+          headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': ORIGIN, 'Cache-Control': 'no-store' },
+        });
+      }
       if (url.hostname !== 'localhost' || url.port !== '') {
-        return net.fetch(request, { bypassCustomProtocolHandlers: true });
+        try {
+          return await net.fetch(request, { bypassCustomProtocolHandlers: true });
+        } catch {
+          return Response.error();
+        }
       }
       try {
         return await site(request);

@@ -195,8 +195,9 @@ function updateCards() {
       document.body.append(card);
     }
   }
-  card.replaceChildren(el('div', { class: 'sd-card-text' }, ...body), btn,
-    feature === 'audiolab' ? null : el('button', { type: 'button', class: 'sd-x', 'aria-label': 'Hide', onclick: () => card.remove() }, '×'));
+  card.replaceChildren(...[el('div', { class: 'sd-card-text' }, ...body), btn,
+    feature === 'audiolab' ? null : el('button', { type: 'button', class: 'sd-x', 'aria-label': 'Hide', onclick: () => card.remove() }, '×')]
+    .filter(Boolean));
 }
 
 /** The Audio Lab page tells a website visitor to start a command in a terminal: not here. */
@@ -242,10 +243,11 @@ desk?.on('desktop:about', async () => {
     d.addEventListener('click', e => { if (e.target === d) d.close(); });
     document.body.append(d);
   }
-  d.replaceChildren(el('h2', {}, 'Swaralaya'),
+  d.replaceChildren(...[el('h2', {}, 'Swaralaya'),
     el('p', { class: 'sd-sub' }, `Desktop app ${info.version} · ${info.platform} ${info.arch} · Electron ${info.electron}`),
     source && source.commit ? el('p', { class: 'sd-sub' }, `Website version ${source.commit.slice(0, 7)}`) : null,
-    el('div', { class: 'sd-actions' }, el('button', { type: 'button', class: 'sd-btn', onclick: () => d.close() }, 'Close')));
+    el('div', { class: 'sd-actions' }, el('button', { type: 'button', class: 'sd-btn', onclick: () => d.close() }, 'Close'))]
+    .filter(Boolean));
   d.showModal();
 });
 
