@@ -4,7 +4,7 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 const EVENTS = new Set(['engine:progress', 'engine:open-panel', 'audiolab:ready', 'download:done', 'download:failed',
-  'desktop:tour', 'desktop:about']);
+  'desktop:tour', 'desktop:about', 'desktop:update-ready']);
 
 contextBridge.exposeInMainWorld('swaralayaDesktop', {
   isDesktop: true,

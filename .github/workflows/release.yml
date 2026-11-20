@@ -1,0 +1,40 @@
+name: Release
+
+# Push a tag like v1.0.1 (matching "version" in package.json) to build the
+# installers for Windows, macOS and Linux and attach them to a draft GitHub
+# release. Publishing that draft is what installed apps update from.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: --win
+          - os: macos-latest
+            target: --mac --arm64 --x64
+          - os: ubuntu-latest
+            target: --linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Build and upload to the draft release
+        run: npx electron-builder ${{ matrix.target }} --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # not code-signed yet: don't look for signing certificates
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'

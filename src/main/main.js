@@ -11,6 +11,7 @@ const { createSeparator } = require('./separator');
 const { createAudioLab } = require('./audiolab');
 const { createEngine } = require('./engine');
 const { setupDownloads } = require('./downloads');
+const { startUpdates } = require('./updater');
 
 const DEV = process.argv.includes('--dev') || !app.isPackaged;
 const BACKGROUND = '#090806';   // the site's --bg-deep: no white flash while the first page paints
@@ -90,6 +91,7 @@ function start() {
     registerIpc({ engine, sendToPage });
 
     win = createWindow(paths);
+    startUpdates({ sendToPage, log: console.log });
     Menu.setApplicationMenu(buildMenu({ getWindow: () => win, dev: DEV, origin: ORIGIN }));
 
     // Find Python and what it has in the background, once the page is up:

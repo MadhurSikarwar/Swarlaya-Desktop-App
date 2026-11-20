@@ -229,6 +229,9 @@ desk?.on('download:done', ({ file, name }) => {
 });
 desk?.on('download:failed', ({ name }) => toast(`Couldn’t save ${name}.`, { type: 'err' }));
 desk?.on('engine:open-panel', () => openPanel());
+desk?.on('desktop:update-ready', ({ version }) => {
+  toast(`Swaralaya ${version} is ready — it installs when you close the app.`, { type: 'ok', duration: 12000 });
+});
 desk?.on('desktop:tour', () => {
   const btn = document.getElementById('tourBtn');
   if (btn) { btn.hidden = false; btn.click(); } else toast('This page has no tour.');
