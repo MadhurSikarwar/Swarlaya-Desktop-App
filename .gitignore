@@ -1,0 +1,23 @@
+node_modules/
+release/
+out/
+.cache/
+*.log
+.eslintcache
+
+# Python leftovers if the engine is run from the repo
+__pycache__/
+*.py[cod]
+engine/audio_lab/data/
+
+# Local secrets and editor/OS noise
+.env
+.env*.local
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Playwright MCP page snapshots
+.playwright-mcp/
