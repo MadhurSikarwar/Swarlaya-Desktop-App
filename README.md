@@ -20,7 +20,7 @@ Download the installer for your system from [Releases](https://github.com/Madhur
 
 * **Windows**: `Swaralaya-Setup-<version>.exe`. Windows SmartScreen may warn that the publisher is unknown, because the app is not code-signed yet. Choose *More info → Run anyway*.
 * **macOS**: `Swaralaya-<version>-<arch>.dmg` (arm64 for Apple silicon, x64 for Intel). The app isn't notarised yet, so right-click it and choose *Open* the first time.
-* **Linux**: `Swaralaya-<version>-x86_64.AppImage` (make it executable and run it) or the `.deb`.
+* **Linux**: `Swaralaya-<version>-x86_64.AppImage` (make it executable and run it).
 
 Installed apps update themselves from Releases.
 
@@ -81,14 +81,14 @@ git add web engine && git commit -m "sync website @ <commit>"
 ```bash
 npm run dist:win      # release/Swaralaya-Setup-<version>.exe
 npm run dist:mac      # on a Mac: .dmg and .zip
-npm run dist:linux    # .AppImage and .deb
+npm run dist:linux    # .AppImage
 npm run pack          # just the app folder (release/win-unpacked/), from the Electron in node_modules
 npm run smoke -- release/win-unpacked/Swaralaya.exe   # smoke-test the packaged app
 ```
 
 electron-builder downloads its NSIS and rcedit tools from GitHub release assets. On networks that block `release-assets.githubusercontent.com`, build the installers through the Release workflow instead. `npm run pack` still works there, without the exe icon: add `-c.win.signAndEditExecutable=false`.
 
-Pushing a tag such as `v1.0.1` makes GitHub Actions build all three and attach them to a draft release (`.github/workflows/release.yml`). Publishing that release is what installed apps update from.
+Pushing a tag such as `v1.0.1` (matching `version` in package.json) makes GitHub Actions build all three, install and test the Windows one, and publish the release (`.github/workflows/release.yml`). Installed apps update themselves from it.
 
 ### Layout
 

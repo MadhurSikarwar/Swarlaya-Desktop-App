@@ -59,7 +59,8 @@ try {
     out.worklet = typeof AudioWorkletNode === 'function';
     out.desktopLayer = document.documentElement.classList.contains('is-desktop-app') && !!window.swaralayaDesktop;
     out.sw = navigator.serviceWorker ? (await navigator.serviceWorker.getRegistrations()).length : -1;
-    const ctx = new AudioContext();
+    // offline: the same worklet and decoder, without needing a sound card (CI machines have none)
+    const ctx = new OfflineAudioContext(2, 48000, 48000);
     await ctx.audioWorklet.addModule('/public/js/lehra/engine.worklet.js');
     out.workletLoaded = true;
     const full = await fetch('/assets/Sitar_Neel Taal_Bageshree_Double.aac');
@@ -74,7 +75,6 @@ try {
     const buf = await aac.arrayBuffer();
     const decoded = await ctx.decodeAudioData(buf);
     out.decodedSeconds = Math.round(decoded.duration);
-    await ctx.close();
     out.health = await (await fetch('/health')).json();
     out.status = (await fetch('/api/status')).status;
     out.notFound = (await fetch('/no-such-file')).status;

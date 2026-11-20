@@ -1,29 +1,40 @@
 name: Release
 
 # Push a tag like v1.0.1 (matching "version" in package.json) to build the
-# installers for Windows, macOS and Linux and attach them to a draft GitHub
-# release. Publishing that draft is what installed apps update from.
+# installers on GitHub's machines and publish them on the Releases page:
+#
+#   1. a draft release is made for the tag
+#   2. Windows, macOS and Linux build in parallel and attach their installers;
+#      the Windows build is then tested twice: the packaged app, and the app as
+#      the installer installs it (silently, the way a user's PC would)
+#   3. if Windows passed, the release is published, and installed copies of the
+#      app update themselves from it
 on:
   push:
     tags: ['v*']
-  workflow_dispatch:
 
 permissions:
   contents: write
 
+env:
+  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  # not code-signed yet: don't look for signing certificates
+  CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
 jobs:
-  build:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: windows-latest
-            target: --win
-          - os: macos-latest
-            target: --mac --arm64 --x64
-          - os: ubuntu-latest
-            target: --linux
-    runs-on: ${{ matrix.os }}
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create the draft release
+        run: |
+          gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 ||
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft \
+              --title "Swaralaya ${GITHUB_REF_NAME#v}" --notes-file .github/release-notes.md
+
+  windows:
+    needs: draft
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,9 +43,54 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - name: Build and upload to the draft release
-        run: npx electron-builder ${{ matrix.target }} --publish always
+      - name: Build the installer and attach it to the release
+        run: npx electron-builder --win --publish always
+      - name: Test the packaged app
+        run: node tests/smoke/electron-smoke.mjs release/win-unpacked/Swaralaya.exe
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # not code-signed yet: don't look for signing certificates
-          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          SWARALAYA_NO_UPDATES: '1'
+      - name: Install it silently and test the installed app
+        shell: pwsh
+        env:
+          SWARALAYA_NO_UPDATES: '1'
+        run: |
+          $setup = Get-ChildItem release -Filter 'Swaralaya-Setup-*.exe' | Select-Object -First 1
+          Write-Host "Installing $($setup.Name) ($([math]::Round($setup.Length / 1MB)) MB)"
+          Start-Process -FilePath $setup.FullName -ArgumentList '/S' -Wait
+          $exe = Join-Path $env:LOCALAPPDATA 'Programs\Swaralaya\Swaralaya.exe'
+          if (-not (Test-Path $exe)) { throw "The installer did not put the app at $exe" }
+          node tests/smoke/electron-smoke.mjs $exe
+          if ($LASTEXITCODE -ne 0) { throw 'The installed app failed its checks' }
+
+  mac:
+    needs: draft
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx electron-builder --mac --arm64 --x64 --publish always
+
+  linux:
+    needs: draft
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx electron-builder --linux --publish always
+
+  publish:
+    needs: [windows, mac, linux]
+    # the Windows installer is what matters most: publish when it passed, even if another platform didn't
+    if: ${{ !cancelled() && needs.windows.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish the release
+        run: gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false --latest

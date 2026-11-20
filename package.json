@@ -106,8 +106,7 @@
     },
     "linux": {
       "target": [
-        "AppImage",
-        "deb"
+        "AppImage"
       ],
       "category": "Audio",
       "icon": "build/icon.png",
