@@ -1,4 +1,6 @@
-Swaralaya for desktop: the Lehra Player, Swar Tuner, Notation Editor, Carnatic shruti and talam, Riyaz Games, and the AI tools (Stem Separator, Practise Along, Audio Lab) running on your own computer. It works offline.
+Swaralaya for desktop includes the Lehra Player, Swar Tuner, Notation Editor, Carnatic shruti box and talam keeper, Riyaz Games and Your Progress.
+
+**Install it and use it.** Every recording, page and library is inside the installer. It needs no browser, no Python and no internet; Google sign-in is the only part that goes online.
 
 ## Download
 
@@ -17,6 +19,3 @@ Open the `.dmg` and drag Swaralaya to Applications. The first time, right-click 
 
 ### Linux
 `chmod +x Swaralaya-*.AppImage` and run it.
-
-## The AI tools
-The Stem Separator and the Audio Lab run on your computer, so your recordings never leave it. The first time you open one, a **Set up** button installs what it needs: about 350 MB for the Audio Lab and 1 GB for the Stem Separator. This needs [Python 3.10–3.13](https://www.python.org/downloads/) installed (on Windows, tick *Add python.exe to PATH*). Everything else works without it.

@@ -1,71 +1,68 @@
 # Swaralaya for desktop
 
-The [Swaralaya](https://github.com/MadhurSikarwar/Swarlaya-Music) practice studio for Indian classical musicians as an app for Windows, macOS and Linux. It has every page of the website: the Lehra Player, Swar Tuner, Notation Editor, Carnatic suite, Riyaz Games, Your Progress, the **Stem Separator**, **Practise Along** and the **Audio Lab**. It works offline, opens in under a second, and keeps everything on your computer.
+The [Swaralaya](https://github.com/MadhurSikarwar/Swarlaya-Music) practice studio for Indian classical musicians as an app for Windows, macOS and Linux. It includes the **Lehra Player**, **Swar Tuner**, **Notation Editor**, **Carnatic shruti box and talam keeper**, **Riyaz Games** and **Your Progress**.
 
-## What you get over the website
-
-| | Website | Desktop app |
-|---|---|---|
-| Lehra Player, tuner, notation, Carnatic, games, progress | ✅ | ✅ the same pages, served from disk (no network, no buffering) |
-| Works offline | after a first visit, through the service worker | always, from the first launch |
-| Stem Separator + Practise Along | only with the Docker server | ✅ on your own computer (one-click set-up of the AI engine) |
-| Audio Lab | on Vercel, files go through cloud storage | ✅ on your own computer, nothing is uploaded |
-| Separations kept | 1 hour | a week, and they survive restarts |
-| Google sign-in and sync | ✅ | ✅ (same account, same data) |
-| Saving exports and recordings | browser downloads | Save dialog, then "Show in folder" |
+**Download the installer and run it, and that's all.** Every page, recording, font and library is inside the installer. The app needs no browser, no Python and no internet connection; Google sign-in, which keeps your progress across devices, is the only part that goes online.
 
 ## Install
 
-Download the installer for your system from [Releases](https://github.com/MadhurSikarwar/Swarlaya-Desktop-App/releases):
+Download the file for your computer from [Releases](https://github.com/MadhurSikarwar/Swarlaya-Desktop-App/releases/latest):
 
-* **Windows**: `Swaralaya-Setup-<version>.exe`. Windows SmartScreen may warn that the publisher is unknown, because the app is not code-signed yet. Choose *More info → Run anyway*.
-* **macOS**: `Swaralaya-<version>-<arch>.dmg` (arm64 for Apple silicon, x64 for Intel). The app isn't notarised yet, so right-click it and choose *Open* the first time.
-* **Linux**: `Swaralaya-<version>-x86_64.AppImage` (make it executable and run it).
+| Your computer | File |
+|---|---|
+| **Windows 10 / 11** | `Swaralaya-Setup-<version>.exe` |
+| Mac with Apple silicon (M1 and later) | `Swaralaya-<version>-arm64.dmg` |
+| Mac with Intel | `Swaralaya-<version>-x64.dmg` |
+| Linux | `Swaralaya-<version>-x86_64.AppImage` |
 
-Installed apps update themselves from Releases.
+* **Windows:** run the setup file. The app isn't code-signed yet, so SmartScreen may say *"Windows protected your PC"*. Choose **More info → Run anyway**. You can pick the install folder, and you get Start-menu and desktop shortcuts.
+* **Mac:** open the `.dmg` and drag Swaralaya to Applications. The first time, right-click it and choose **Open**, because it isn't notarised yet.
+* **Linux:** `chmod +x Swaralaya-*.AppImage`, then run it.
 
-### The AI features (Stem Separator, Audio Lab)
+Installed apps update themselves from Releases: a new version downloads in the background and installs when you close the app.
 
-These two run Python programs on your computer, which is why nothing you load into them leaves it. Everything else in the app needs nothing extra.
+## What's in it
 
-The first time you open either page, it shows a **Set up** button. That creates the app's own Python environment in its data folder and installs what the feature needs: about 350 MB for the Audio Lab and about 1 GB for the Stem Separator, which uses CPU PyTorch. Nothing outside the app's folder is changed. You need **Python 3.10 to 3.13** installed once. The button links to python.org if you don't have it; on Windows, tick *Add python.exe to PATH* while installing.
+| | |
+|---|---|
+| Lehra Player | sarangi, esraj, harmonium and sitar lehras in every taal of the catalogue; live tempo and Sa; tanpura, metronome, laya trainer, taal circle; MP3/WAV export; riyaz recording with an intonation report |
+| Swar Tuner | your swar and how many cents off, against your Sa (microphone) |
+| Notation Editor | Bhatkhande and Paluskar notation for tabla and vocal compositions; playback; PDF export; share links |
+| Carnatic | tanpura and reed shruti box at any kattai; talam keeper for all 35 suladi talas |
+| Riyaz Games | Swar Pehchaan (ear training) and Sam Pakdo (laya) |
+| Your Progress | riyaz time, streaks, daily goal, game scores; optional Google sign-in to sync them |
 
-If a Python on your computer already has the packages, for example because you work on the website, the app uses that directly. You can also point it at one with the `SWARALAYA_PYTHON` environment variable. **Engine → AI engine…** in the menu shows what is set up.
+The website's AI tools (Stem Separator, Practise Along, Audio Lab) need servers and stay on the website. The desktop app leaves them out entirely.
 
 ## How it works
 
 ```
 ┌──────────────────────── Electron window (Chromium) ─────────────────────────┐
-│  http://localhost/…   the website's own pages, unchanged (web/)             │
-│  + /__desktop/…        a thin layer: engine set-up, saved-file toasts, about │
+│  http://localhost/…   the website's practice pages (web/)                    │
+│  + /__desktop/…        a thin layer: saved-file notices, About, updates      │
 └───────────────┬─────────────────────────────────────────────────────────────┘
                 │ protocol.handle('http')  (no TCP server, no port)
 ┌───────────────▼──────────────── main process ───────────────────────────────┐
-│ site.js       routes requests: pages and files (static.js), APIs            │
-│ separator.js  /api/separate, job_status, stems …  (the C++ server's API)    │
-│               → python engine/separator_job.py → Demucs htdemucs_6s         │
-│ audiolab.js   /api/master/… → uvicorn audio_lab.server (started on demand)  │
-│ engine.js     finds a Python with the packages, or sets one up (venv + pip) │
+│ site.js    pages and files from disk (static.js); no API                    │
+│ menu, downloads (Save dialog), window state, auto-update                    │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-* **The website isn't copied by hand.** `npm run sync-web` builds the website repo with its own static build (`tools/build-static.mjs`, the same one Vercel runs) into `web/`, and copies its Audio Lab code into `engine/audio_lab/`. `web/SOURCE.json` records the website commit. Nothing in `web/` is edited; everything the app adds lives in `src/` and is put on top at runtime. So a website update is just a sync.
-* **The origin is always `http://localhost`**, answered inside the app rather than by a server on a port. That keeps the pages' saved data (riyaz log, favourites, scores, settings) stable from launch to launch. No other program can reach it, and Firebase accepts it for Google sign-in.
-* **Speed:** pages, scripts and styles are held in memory after their first read. Recordings stream from disk with byte ranges, and the service worker is switched off because every file is already local. The Python services start only when their page is opened. On a typical laptop the home page is up about 0.7 s after launch.
-* **Security:** the pages run sandboxed with context isolation and no Node. The preload script exposes six calls (`src/preload/preload.js`). The microphone is granted only to the app's own pages. Links to other sites open in your browser. API requests from any other origin are refused.
+* **The website isn't copied by hand.** `npm run sync-web` builds the website repo with its own static build into `web/`, then `scripts/desktop-edition.mjs` turns that into the desktop edition. It removes every link, card and menu entry for the AI tools, and points the three libraries the site loads from a CDN at copies in `vendor/`: lamejs for MP3 export, html2pdf for PDF export and driver.js for the tours. Those copies are checked against the same integrity hashes. Every edit must match exactly, so a website change can't leave something half-removed. `web/SOURCE.json` records the website commit.
+* **The origin is always `http://localhost`**, answered inside the app rather than by a server on a port. That keeps the pages' saved data (riyaz log, favourites, scores, settings) stable from launch to launch, no other program can reach it, and Firebase accepts it for Google sign-in.
+* **Speed:** pages, scripts and styles are held in memory after their first read. Recordings stream from disk with byte ranges, and the service worker is off because every file is already local. The home page is up about 0.6 s after launch.
+* **Security:** the pages run sandboxed with context isolation and no Node. The preload exposes three calls. The microphone is granted only to the app's own pages, and links to other sites open in your browser.
 
 ## Development
 
-Needs Node 20+ (24 is what it's built with) and, for the AI features, Python 3.10 to 3.13.
+Needs Node 20+ (built with 24).
 
 ```bash
 npm install
-npm start                 # run the app (dev mode: DevTools in the View menu)
+npm start                 # run the app (DevTools in the View menu)
 npm test                  # unit tests (node:test, no Electron needed)
 npm run lint
-npm run smoke             # launches the real app and checks every page and API
-node tests/smoke/separator-e2e.mjs 6stems           # a real separation (needs Demucs)
-node tests/smoke/audiolab-e2e.mjs path/to/tabla.wav # set-up + a real Audio Lab job
+npm run smoke             # launches the real app with the internet blocked and checks every page
 ```
 
 Updating the website inside the app (expects the website checkout at `../webapp`, or pass its path):
@@ -73,35 +70,33 @@ Updating the website inside the app (expects the website checkout at `../webapp`
 ```bash
 npm run sync-web                     # or: npm run sync-web -- path/to/Swarlaya-Music
 npm run smoke
-git add web engine && git commit -m "sync website @ <commit>"
+git add web && git commit -m "sync website @ <commit>"
 ```
 
-### Building installers
+Changing a bundled library: edit its version and hash in `scripts/vendor-libs.mjs`, run `node scripts/vendor-libs.mjs`, then `npm run sync-web`.
 
-```bash
-npm run dist:win      # release/Swaralaya-Setup-<version>.exe
-npm run dist:mac      # on a Mac: .dmg and .zip
-npm run dist:linux    # .AppImage
-npm run pack          # just the app folder (release/win-unpacked/), from the Electron in node_modules
-npm run smoke -- release/win-unpacked/Swaralaya.exe   # smoke-test the packaged app
-```
+### Releasing
 
-electron-builder downloads its NSIS and rcedit tools from GitHub release assets. On networks that block `release-assets.githubusercontent.com`, build the installers through the Release workflow instead. `npm run pack` still works there, without the exe icon: add `-c.win.signAndEditExecutable=false`.
+1. Set `"version"` in `package.json` (say `1.1.1`) and commit.
+2. `git tag v1.1.1 && git push origin v1.1.1`
 
-Pushing a tag such as `v1.0.1` (matching `version` in package.json) makes GitHub Actions build all three, install and test the Windows one, and publish the release (`.github/workflows/release.yml`). Installed apps update themselves from it.
+GitHub Actions (`.github/workflows/release.yml`) builds the Windows, macOS and Linux installers. It smoke-tests the packaged Windows app, installs the setup `.exe` silently and tests the installed app, then publishes the release. That takes about 3 minutes, and installed apps update from it.
+
+Local builds: `npm run dist:win` (or `:mac`, `:linux`). `npm run pack` builds just the app folder using the Electron in `node_modules`. On networks that block `release-assets.githubusercontent.com`, electron-builder can't fetch its NSIS tools, so use the Release workflow there.
 
 ### Layout
 
 ```
-src/main/       main process (window, routing, separator, audio lab, python engine, menu)
-src/preload/    the bridge the pages may use
-src/desktop/    what the app adds to the pages (/__desktop/)
-web/            the website, generated by npm run sync-web — don't edit
-engine/         python: audio_lab/ (synced), separator_job.py, probe.py, requirements
-tests/          unit tests; tests/smoke/ drives the real app with Playwright
-build/          icon and macOS entitlements for packaging
+src/main/      main process (window, routing, menu, downloads, updates)
+src/preload/   the bridge the pages may use
+src/desktop/   what the app adds to the pages (/__desktop/)
+web/           the website's practice tools, generated by npm run sync-web — don't edit
+vendor/        lamejs, html2pdf, driver.js (pinned, hash-checked)
+scripts/       sync-web, desktop-edition, vendor-libs
+tests/         unit tests; tests/smoke/ drives the real app with Playwright
+build/         icon and macOS entitlements for packaging
 ```
 
 ## Why a separate repository
 
-The website repo stays the single source of the pages and the Python services. This repo holds only what makes it an app (about 2,000 lines) plus a generated copy of the site pinned to a website commit. The two can be released on their own schedules, the app ships a known-good snapshot of the site, and a future mobile app can follow the same pattern from the same website.
+The website repo stays the single source of the pages. This repo holds only what makes them an app, plus a generated copy of the site pinned to a website commit, so the two are released on their own schedules.
