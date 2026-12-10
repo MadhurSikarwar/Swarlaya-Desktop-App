@@ -1,0 +1,922 @@
+[
+ {
+  "name": "Sarangi",
+  "tuning": 1.05945651,
+  "taals": [
+   {
+    "name": "Roopak (7 beats)",
+    "beats": 7,
+    "cycles": 1,
+    "taali": [
+     4,
+     6
+    ],
+    "khali": [
+     1
+    ],
+    "min": 60,
+    "max": 240,
+    "theka": "Tin Tin Na | Dhi Na | Dhi Na",
+    "tempos": [
+     75,
+     90,
+     120,
+     150,
+     180
+    ],
+    "raags": [
+     {
+      "name": "Charukeshi",
+      "file": "Sarangi_Roopak Taal_Charukeshi"
+     }
+    ]
+   },
+   {
+    "name": "Jhaptaal (10 beats)",
+    "beats": 10,
+    "cycles": 1,
+    "taali": [
+     1,
+     3,
+     8
+    ],
+    "khali": [
+     6
+    ],
+    "min": 30,
+    "max": 180,
+    "theka": "Dhi Na | Dhi Dhi Na | Ti Na | Dhi Dhi Na",
+    "tempos": [
+     40,
+     50,
+     60,
+     75,
+     90,
+     120,
+     150
+    ],
+    "raags": [
+     {
+      "name": "Bageshree",
+      "file": "Sarangi_Jhaptaal_Bageshree"
+     },
+     {
+      "name": "Bahar",
+      "file": "Sarangi_Jhaptaal_Bahar"
+     }
+    ]
+   },
+   {
+    "name": "Jai Taal (13 beats)",
+    "beats": 13,
+    "cycles": 1,
+    "taali": [
+     1,
+     6,
+     11
+    ],
+    "khali": [
+     8
+    ],
+    "min": 45,
+    "max": 180,
+    "theka": null,
+    "tempos": [
+     50,
+     60,
+     75,
+     90,
+     120,
+     150
+    ],
+    "raags": [
+     {
+      "name": "Jog",
+      "file": "Sarangi_Jai Taal_Jog"
+     }
+    ]
+   },
+   {
+    "name": "Pancham Sawari (15 beats)",
+    "beats": 15,
+    "cycles": 1,
+    "taali": [
+     1,
+     4,
+     12
+    ],
+    "khali": [
+     8
+    ],
+    "min": 60,
+    "max": 180,
+    "theka": null,
+    "tempos": [
+     75,
+     90,
+     120,
+     150
+    ],
+    "raags": [
+     {
+      "name": "Charukeshi",
+      "file": "Sarangi_Pancham Sawari_Charukeshi"
+     }
+    ]
+   },
+   {
+    "name": "Teentaal (16 beats)",
+    "beats": 16,
+    "cycles": 1,
+    "taali": [
+     1,
+     5,
+     13
+    ],
+    "khali": [
+     9
+    ],
+    "min": 30,
+    "max": 500,
+    "theka": "Dha Dhin Dhin Dha | Dha Dhin Dhin Dha | Dha Tin Tin Ta | Ta Dhin Dhin Dha",
+    "tempos": [
+     40,
+     50,
+     60,
+     75,
+     90,
+     120,
+     150,
+     180,
+     240,
+     320
+    ],
+    "raags": [
+     {
+      "name": "Bhairavi",
+      "file": "Sarangi_Teentaal_Bhairavi"
+     },
+     {
+      "name": "Bhupali",
+      "file": "Sarangi_Teentaal_Bhupali"
+     },
+     {
+      "name": "Desh",
+      "file": "Sarangi_Teentaal_Desh"
+     },
+     {
+      "name": "Jog",
+      "file": "Sarangi_Teentaal_Jog"
+     },
+     {
+      "name": "Madhukauns",
+      "file": "Sarangi_Teentaal_Madhukauns"
+     },
+     {
+      "name": "Mand",
+      "file": "Sarangi_Teentaal_Mand"
+     },
+     {
+      "name": "Nat Bhairav",
+      "file": "Sarangi_Teentaal_Nat Bhairav"
+     },
+     {
+      "name": "Kalawati",
+      "file": "Sarangi_Teentaal_Kalawati"
+     },
+     {
+      "name": "Gorak Kalyan",
+      "file": "Sarangi_Teentaal_Gorah Kalyan"
+     },
+     {
+      "name": "Chandrakauns",
+      "file": "Sarangi_Teentaal_Chandrakauns"
+     },
+     {
+      "name": "Binna Shadja",
+      "file": "Sarangi_Teentaal_Binna Shadja"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Esraj",
+  "tuning": 1,
+  "taals": [
+   {
+    "name": "Roopak Taal (7 beats)",
+    "beats": 7,
+    "cycles": 1,
+    "taali": [
+     4,
+     6
+    ],
+    "khali": [
+     1
+    ],
+    "min": 65,
+    "max": 240,
+    "theka": "Tin Tin Na | Dhi Na | Dhi Na",
+    "tempos": [
+     75,
+     90,
+     120,
+     150,
+     180
+    ],
+    "raags": [
+     {
+      "name": "Kedar",
+      "file": "Esraj_Roopak_Kedar"
+     }
+    ]
+   },
+   {
+    "name": "Matta Taal (9 beats)",
+    "beats": 9,
+    "cycles": 1,
+    "taali": [],
+    "khali": [],
+    "min": 50,
+    "max": 150,
+    "theka": null,
+    "tempos": [
+     60,
+     75,
+     90,
+     120
+    ],
+    "raags": [
+     {
+      "name": "Darbari Kanada",
+      "file": "Esraj_Matta Taal_Darbari Kanada"
+     }
+    ]
+   },
+   {
+    "name": "Jai Taal (13 beats)",
+    "beats": 13,
+    "cycles": 1,
+    "taali": [
+     1,
+     6,
+     11
+    ],
+    "khali": [
+     8
+    ],
+    "min": 50,
+    "max": 180,
+    "theka": null,
+    "tempos": [
+     60,
+     75,
+     90,
+     120,
+     150
+    ],
+    "raags": [
+     {
+      "name": "Alhayia Bilwal",
+      "file": "Esraj_Jai Taal_Alhayia Bilwal"
+     }
+    ]
+   },
+   {
+    "name": "Roopak Double Cycle (14 beats)",
+    "beats": 14,
+    "cycles": 2,
+    "taali": [
+     4,
+     6
+    ],
+    "khali": [
+     1
+    ],
+    "min": 65,
+    "max": 240,
+    "theka": "Tin Tin Na | Dhi Na | Dhi Na",
+    "tempos": [
+     75,
+     90,
+     120,
+     150,
+     180
+    ],
+    "raags": [
+     {
+      "name": "Kedar",
+      "file": "Esraj_Roopak_Kedar_Double"
+     }
+    ]
+   },
+   {
+    "name": "Teentaal (16 beats)",
+    "beats": 16,
+    "cycles": 1,
+    "taali": [
+     1,
+     5,
+     13
+    ],
+    "khali": [
+     9
+    ],
+    "min": 30,
+    "max": 500,
+    "theka": "Dha Dhin Dhin Dha | Dha Dhin Dhin Dha | Dha Tin Tin Ta | Ta Dhin Dhin Dha",
+    "tempos": [
+     40,
+     50,
+     60,
+     75,
+     90,
+     120,
+     150,
+     180,
+     240,
+     300
+    ],
+    "raags": [
+     {
+      "name": "Chandrakauns",
+      "file": "Esraj_Teentaal_Chandrakauns"
+     },
+     {
+      "name": "Bageshree",
+      "file": "Esraj_Teentaal_Bageshree"
+     },
+     {
+      "name": "Sohini",
+      "file": "Esraj_Teentaal_Sohini"
+     },
+     {
+      "name": "Kirwani",
+      "file": "Esraj_Teentaal_Kirwani"
+     },
+     {
+      "name": "Misra Tilang",
+      "file": "Esraj_Teentaal_Misra Tilang"
+     },
+     {
+      "name": "Jaijaiwanti",
+      "file": "Esraj_Teentaal_Jaijaiwanti"
+     },
+     {
+      "name": "Charukeshi",
+      "file": "Esraj_Teentaal_Charukeshi"
+     },
+     {
+      "name": "Madhuwanti",
+      "file": "Esraj_Teentaal_Madhuwanti"
+     },
+     {
+      "name": "Saraswati",
+      "file": "Esraj_Teentaal_Saraswati"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Harmonium",
+  "tuning": 1,
+  "taals": [
+   {
+    "name": "Roopak Taal (7 beats)",
+    "beats": 7,
+    "cycles": 1,
+    "taali": [
+     4,
+     6
+    ],
+    "khali": [
+     1
+    ],
+    "min": 55,
+    "max": 240,
+    "theka": "Tin Tin Na | Dhi Na | Dhi Na",
+    "tempos": [
+     75,
+     90,
+     120,
+     150,
+     180
+    ],
+    "raags": [
+     {
+      "name": "Patdeep",
+      "file": "Harmonium_Roopak Taal_Patdeep"
+     }
+    ]
+   },
+   {
+    "name": "Jhaptaal (10 beats)",
+    "beats": 10,
+    "cycles": 1,
+    "taali": [
+     1,
+     3,
+     8
+    ],
+    "khali": [
+     6
+    ],
+    "min": 30,
+    "max": 180,
+    "theka": "Dhi Na | Dhi Dhi Na | Ti Na | Dhi Dhi Na",
+    "tempos": [
+     40,
+     50,
+     60,
+     75,
+     90,
+     120
+    ],
+    "raags": [
+     {
+      "name": "Jaijawanti",
+      "file": "Harmonium_Jhaptaal_Jaijawanti"
+     },
+     {
+      "name": "Tilang",
+      "file": "Harmonium_Jhaptaal_Tilang"
+     }
+    ]
+   },
+   {
+    "name": "Sool Taal (10 beats)",
+    "beats": 10,
+    "cycles": 1,
+    "taali": [
+     1,
+     5,
+     7
+    ],
+    "khali": [
+     3,
+     9
+    ],
+    "min": 55,
+    "max": 180,
+    "theka": "Dha Dha | Din Ta | Kita Dha | Tita Kata | Gadi Gana",
+    "tempos": [
+     50,
+     60,
+     75,
+     90,
+     120,
+     150
+    ],
+    "raags": [
+     {
+      "name": "Kedar",
+      "file": "Harmonium_Sool Taal_Kedar"
+     }
+    ]
+   },
+   {
+    "name": "Ektaal (12 beats)",
+    "beats": 12,
+    "cycles": 1,
+    "taali": [
+     1,
+     5,
+     9,
+     11
+    ],
+    "khali": [
+     3,
+     7
+    ],
+    "min": 50,
+    "max": 240,
+    "theka": "Dhin Dhin | DhaGe TiRaKiTa | Tu Na | Kat Ta | DhaGe TiRaKiTa | Dhi Na",
+    "tempos": [
+     60,
+     75,
+     90,
+     120,
+     150,
+     180
+    ],
+    "raags": [
+     {
+      "name": "Gavti",
+      "file": "Harmonium_Ek Taal_Gavti"
+     }
+    ]
+   },
+   {
+    "name": "Dhamar (14 beats)",
+    "beats": 14,
+    "cycles": 1,
+    "taali": [
+     1,
+     6,
+     11
+    ],
+    "khali": [
+     8
+    ],
+    "min": 55,
+    "max": 180,
+    "theka": "Ka Dhi Ta Dhi Ta | Dha – | Ga Ti Ta | Ti Ta Ta –",
+    "tempos": [
+     50,
+     60,
+     75,
+     90,
+     120,
+     150
+    ],
+    "raags": [
+     {
+      "name": "Charukeshi",
+      "file": "Harmonium_Dhamar_Charukeshi"
+     }
+    ]
+   },
+   {
+    "name": "Pancham Sawari (15 beats)",
+    "beats": 15,
+    "cycles": 1,
+    "taali": [
+     1,
+     4,
+     12
+    ],
+    "khali": [
+     8
+    ],
+    "min": 45,
+    "max": 180,
+    "theka": null,
+    "tempos": [
+     50,
+     60,
+     75,
+     90,
+     120,
+     150
+    ],
+    "raags": [
+     {
+      "name": "Chandrakauns",
+      "file": "Harmonium_Pancham Sawari_Chandrakauns"
+     }
+    ]
+   },
+   {
+    "name": "Teentaal (16 beats)",
+    "beats": 16,
+    "cycles": 1,
+    "taali": [
+     1,
+     5,
+     13
+    ],
+    "khali": [
+     9
+    ],
+    "min": 30,
+    "max": 500,
+    "theka": "Dha Dhin Dhin Dha | Dha Dhin Dhin Dha | Dha Tin Tin Ta | Ta Dhin Dhin Dha",
+    "tempos": [
+     40,
+     50,
+     60,
+     75,
+     90,
+     120,
+     150,
+     180,
+     240,
+     320
+    ],
+    "raags": [
+     {
+      "name": "Kirwani",
+      "file": "Harmonium_Teentaal_Kirwani"
+     },
+     {
+      "name": "Misra Bhairavi",
+      "file": "Harmonium_Teentaal_Misra Bhairavi"
+     },
+     {
+      "name": "Bilaskhani Todi",
+      "file": "Harmonium_Teentaal_Bilaskhani Todi"
+     },
+     {
+      "name": "Misra Kirwani",
+      "file": "Harmonium_Teentaal_Misra Kirwani"
+     },
+     {
+      "name": "Misra Madhuwanti",
+      "file": "Harmonium_Teentaal_Misra Madhuwanti"
+     },
+     {
+      "name": "Todi",
+      "file": "Harmonium_Teentaal_Todi"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Sitar",
+  "tuning": 1,
+  "taals": [
+   {
+    "name": "Roopak Taal (7 beats)",
+    "beats": 7,
+    "cycles": 1,
+    "taali": [
+     4,
+     6
+    ],
+    "khali": [
+     1
+    ],
+    "min": 60,
+    "max": 240,
+    "theka": "Tin Tin Na | Dhi Na | Dhi Na",
+    "tempos": [
+     75,
+     90,
+     120,
+     150,
+     180
+    ],
+    "raags": [
+     {
+      "name": "Bageshree",
+      "file": "Sitar_Roopak Taal_Bhageshree"
+     }
+    ]
+   },
+   {
+    "name": "Jhaptaal (10 beats)",
+    "beats": 10,
+    "cycles": 1,
+    "taali": [
+     1,
+     3,
+     8
+    ],
+    "khali": [
+     6
+    ],
+    "min": 30,
+    "max": 150,
+    "theka": "Dhi Na | Dhi Dhi Na | Ti Na | Dhi Dhi Na",
+    "tempos": [
+     40,
+     50,
+     60,
+     75,
+     90,
+     120
+    ],
+    "raags": [
+     {
+      "name": "Tilak Kamod",
+      "file": "Sitar_Jhaptaal_Tilak Kamod"
+     },
+     {
+      "name": "Shivranjani",
+      "file": "Sitar_Jhaptaal_Shivranjani"
+     }
+    ]
+   },
+   {
+    "name": "Rudra Taal (11 beats)",
+    "beats": 11,
+    "cycles": 1,
+    "taali": [],
+    "khali": [],
+    "min": 50,
+    "max": 180,
+    "theka": null,
+    "tempos": [
+     60,
+     75,
+     90,
+     120,
+     150
+    ],
+    "raags": [
+     {
+      "name": "Kedar",
+      "file": "Sitar_Rudra Taal_Kedar"
+     }
+    ]
+   },
+   {
+    "name": "Ektaal (12 beats)",
+    "beats": 12,
+    "cycles": 1,
+    "taali": [
+     1,
+     5,
+     9,
+     11
+    ],
+    "khali": [
+     3,
+     7
+    ],
+    "min": 50,
+    "max": 240,
+    "theka": "Dhin Dhin | DhaGe TiRaKiTa | Tu Na | Kat Ta | DhaGe TiRaKiTa | Dhi Na",
+    "tempos": [
+     60,
+     75,
+     90,
+     120,
+     150,
+     180
+    ],
+    "raags": [
+     {
+      "name": "Kedar",
+      "file": "Sitar_Ektaal_Kedar"
+     }
+    ]
+   },
+   {
+    "name": "Jai Taal (13 beats)",
+    "beats": 13,
+    "cycles": 1,
+    "taali": [
+     1,
+     6,
+     11
+    ],
+    "khali": [
+     8
+    ],
+    "min": 45,
+    "max": 180,
+    "theka": null,
+    "tempos": [
+     50,
+     60,
+     75,
+     90,
+     120,
+     150
+    ],
+    "raags": [
+     {
+      "name": "Hindol",
+      "file": "Sitar_Jai Taal_Hindol"
+     }
+    ]
+   },
+   {
+    "name": "Neel Taal (15 beats)",
+    "beats": 15,
+    "cycles": 1,
+    "taali": [],
+    "khali": [],
+    "min": 60,
+    "max": 180,
+    "theka": null,
+    "tempos": [
+     75,
+     90,
+     120,
+     150
+    ],
+    "raags": [
+     {
+      "name": "Bageshree",
+      "file": "Sitar_Neel Taal_Bageshree_Double"
+     }
+    ]
+   },
+   {
+    "name": "Pancham Sawari (15 beats)",
+    "beats": 15,
+    "cycles": 1,
+    "taali": [
+     1,
+     4,
+     12
+    ],
+    "khali": [
+     8
+    ],
+    "min": 45,
+    "max": 180,
+    "theka": null,
+    "tempos": [
+     50,
+     60,
+     75,
+     90,
+     120,
+     150
+    ],
+    "raags": [
+     {
+      "name": "Hansadhwani",
+      "file": "Sitar_Pancham Sawari_Hansadhwani"
+     }
+    ]
+   },
+   {
+    "name": "Teentaal (16 beats)",
+    "beats": 16,
+    "cycles": 1,
+    "taali": [
+     1,
+     5,
+     13
+    ],
+    "khali": [
+     9
+    ],
+    "min": 30,
+    "max": 500,
+    "theka": "Dha Dhin Dhin Dha | Dha Dhin Dhin Dha | Dha Tin Tin Ta | Ta Dhin Dhin Dha",
+    "tempos": [
+     40,
+     50,
+     60,
+     75,
+     90,
+     120,
+     150,
+     180,
+     240,
+     320
+    ],
+    "raags": [
+     {
+      "name": "Bhimpalasi",
+      "file": "Sitar_Teentaal_Bhimpalashree"
+     },
+     {
+      "name": "Charukeshi",
+      "file": "Sitar_Teentaal_Charukeshi"
+     },
+     {
+      "name": "Basant",
+      "file": "Sitar_Teentaal_Basant"
+     }
+    ]
+   },
+   {
+    "name": "Sunand Taal (19 beats)",
+    "beats": 19,
+    "cycles": 1,
+    "taali": [],
+    "khali": [],
+    "min": 45,
+    "max": 180,
+    "theka": null,
+    "tempos": [
+     50,
+     60,
+     75,
+     90,
+     120,
+     150
+    ],
+    "raags": [
+     {
+      "name": "Hansadhwani",
+      "file": "Sitar_Sunand Taal_Hamsadhwani_Double"
+     }
+    ]
+   },
+   {
+    "name": "Sardha Roopak (21 beats)",
+    "beats": 21,
+    "cycles": 1,
+    "taali": [],
+    "khali": [],
+    "min": 30,
+    "max": 150,
+    "theka": null,
+    "tempos": [
+     40,
+     50,
+     60,
+     75,
+     90,
+     120
+    ],
+    "raags": [
+     {
+      "name": "Bhimpalashree",
+      "file": "Sitar_Sardha Roopak_Bhimpalashree_Double"
+     }
+    ]
+   }
+  ]
+ }
+]
