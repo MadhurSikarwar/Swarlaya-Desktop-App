@@ -11,7 +11,3 @@
 *.icns binary
 *.woff2 binary
 *.ttf binary
-
-# Integrity-checked libraries: never touch their bytes (line endings included)
-vendor/** -text
-web/public/vendor/** -text

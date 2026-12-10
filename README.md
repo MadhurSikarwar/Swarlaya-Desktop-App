@@ -1,102 +1,73 @@
-# Swaralaya for desktop
+# Swaralaya native desktop
 
-The [Swaralaya](https://github.com/MadhurSikarwar/Swarlaya-Music) practice studio for Indian classical musicians as an app for Windows, macOS and Linux. It includes the **Lehra Player**, **Swar Tuner**, **Notation Editor**, **Carnatic shruti box and talam keeper**, **Riyaz Games** and **Your Progress**.
+Indian classical practice studio written in Rust: iced 0.14 for the interface, cpal 0.18 for audio, and symphonia 0.6 for decoding. The native app lives in `native/`.
 
-**Download the installer and run it, and that's all.** Every page, recording, font and library is inside the installer. The app needs no browser, no Python and no internet connection; Google sign-in, which keeps your progress across devices, is the only part that goes online.
+## Features
 
-## Install
+- Lehra player with tempo and Sa controls, tanpura, metronome, laya trainer, practice timer, presets, mini player, and WAV/MP3 export.
+- Microphone recorder, playback, and intonation reports; swar tuner.
+- Bhatkhande and Paluskar notation editing, undo/redo, saved compositions, playback, and PDF export.
+- Carnatic shruti and talam; Swar Pehchaan and Sam Pakdo games; local riyaz history.
+- Windows system play/pause/stop controls, enabled by the **Lock-screen controls** switch in Studio Effects.
 
-Download the file for your computer from [Releases](https://github.com/MadhurSikarwar/Swarlaya-Desktop-App/releases/latest):
+Audio recordings, fonts, and catalogue are included. Normal practice works offline. Data is stored locally; the native app does not implement Electron's Google account sync or automatic updater. Download and install newer releases manually. Native and Electron settings are separate; browser local storage is not automatically imported.
 
-| Your computer | File |
-|---|---|
-| **Windows 10 / 11** | `Swaralaya-Setup-<version>.exe` |
-| Mac with Apple silicon (M1 and later) | `Swaralaya-<version>-arm64.dmg` |
-| Mac with Intel | `Swaralaya-<version>-x64.dmg` |
-| Linux | `Swaralaya-<version>-x86_64.AppImage` |
+Guided tours are deliberately omitted in this version. The native interface retains keyboard help and the Notation Studio Guide; the web tour's DOM selectors and automatic first-visit popup are retired. This is an intentional difference from Electron, not an unfinished button.
 
-* **Windows:** run the setup file. The app isn't code-signed yet, so SmartScreen may say *"Windows protected your PC"*. Choose **More info → Run anyway**. You can pick the install folder, and you get Start-menu and desktop shortcuts.
-* **Mac:** open the `.dmg` and drag Swaralaya to Applications. The first time, right-click it and choose **Open**, because it isn't notarised yet.
-* **Linux:** `chmod +x Swaralaya-*.AppImage`, then run it.
+## Build and run
 
-Installed apps update themselves from Releases: a new version downloads in the background and installs when you close the app.
+Install stable Rust and the platform C/C++ toolchain. Windows requires the Visual Studio C++ build tools and Windows SDK. macOS requires Xcode command-line tools. On Ubuntu:
 
-## What's in it
-
-| | |
-|---|---|
-| Lehra Player | sarangi, esraj, harmonium and sitar lehras in every taal of the catalogue; live tempo and Sa; tanpura, metronome, laya trainer, taal circle; MP3/WAV export; riyaz recording with an intonation report |
-| Swar Tuner | your swar and how many cents off, against your Sa (microphone) |
-| Notation Editor | Bhatkhande and Paluskar notation for tabla and vocal compositions; playback; PDF export; share links |
-| Carnatic | tanpura and reed shruti box at any kattai; talam keeper for all 35 suladi talas |
-| Riyaz Games | Swar Pehchaan (ear training) and Sam Pakdo (laya) |
-| Your Progress | riyaz time, streaks, daily goal, game scores; optional Google sign-in to sync them |
-
-The website's AI tools (Stem Separator, Practise Along, Audio Lab) need servers and stay on the website. The desktop app leaves them out entirely.
-
-## How it works
-
-```
-┌──────────────────────── Electron window (Chromium) ─────────────────────────┐
-│  http://localhost/…   the website's practice pages (web/)                    │
-│  + /__desktop/…        a thin layer: saved-file notices, About, updates      │
-└───────────────┬─────────────────────────────────────────────────────────────┘
-                │ protocol.handle('http')  (no TCP server, no port)
-┌───────────────▼──────────────── main process ───────────────────────────────┐
-│ site.js    pages and files from disk (static.js); no API                    │
-│ menu, downloads (Save dialog), window state, auto-update                    │
-└─────────────────────────────────────────────────────────────────────────────┘
+```sh
+sudo apt-get install build-essential pkg-config libasound2-dev libudev-dev libxkbcommon-dev
 ```
 
-* **The website isn't copied by hand.** `npm run sync-web` builds the website repo with its own static build into `web/`, then `scripts/desktop-edition.mjs` turns that into the desktop edition. It removes every link, card and menu entry for the AI tools, and points the three libraries the site loads from a CDN at copies in `vendor/`: lamejs for MP3 export, html2pdf for PDF export and driver.js for the tours. Those copies are checked against the same integrity hashes. Every edit must match exactly, so a website change can't leave something half-removed. `web/SOURCE.json` records the website commit.
-* **The origin is always `http://localhost`**, answered inside the app rather than by a server on a port. That keeps the pages' saved data (riyaz log, favourites, scores, settings) stable from launch to launch, no other program can reach it, and Firebase accepts it for Google sign-in.
-* **Speed:** pages, scripts and styles are held in memory after their first read. Recordings stream from disk with byte ranges, and the service worker is off because every file is already local. The home page is up about 0.6 s after launch.
-* **Security:** the pages run sandboxed with context isolation and no Node. The preload exposes three calls. The microphone is granted only to the app's own pages, and links to other sites open in your browser.
+From the repository root:
 
-## Development
-
-Needs Node 20+ (built with 24).
-
-```bash
-npm install
-npm start                 # run the app (DevTools in the View menu)
-npm test                  # unit tests (node:test, no Electron needed)
-npm run lint
-npm run smoke             # launches the real app with the internet blocked and checks every page
+```sh
+cd native
+cargo test --locked
+cargo run
+cargo build --release --locked
+cargo test --locked
 ```
 
-Updating the website inside the app (expects the website checkout at `../webapp`, or pass its path):
+Release builds use fat LTO and one codegen unit, so linking can take several minutes. Audio comes from `native/assets` during development and an `assets` directory beside the installed executable (macOS: `Contents/Resources/assets`). `SWARALAYA_ASSETS` can override this path. Keep the audio with the executable when copying it elsewhere.
 
-```bash
-npm run sync-web                     # or: npm run sync-web -- path/to/Swarlaya-Music
-npm run smoke
-git add web && git commit -m "sync website @ <commit>"
+## Installers and releases
+
+After a release build, from the repository root:
+
+```sh
+python native/packaging/package.py
 ```
 
-Changing a bundled library: edit its version and hash in `scripts/vendor-libs.mjs`, run `node scripts/vendor-libs.mjs`, then `npm run sync-web`.
+Requires Python 3.11+. Windows also requires Inno Setup 6. Outputs go to `release/`:
 
-### Releasing
+| Platform | Package |
+| --- | --- |
+| Windows x64 | `Swaralaya-Setup-<version>-windows-x64.exe` |
+| macOS Apple silicon / Intel | `Swaralaya-<version>-macos-arm64.dmg` / `-x64.dmg` |
+| Linux x64 | `Swaralaya-<version>-linux-x64.tar.gz` |
 
-1. Set `"version"` in `package.json` (say `1.1.1`) and commit.
-2. `git tag v1.1.1 && git push origin v1.1.1`
+Windows installs per user into `Swaralaya Native`, with shortcuts and an uninstaller. It coexists with the old Electron installation. macOS: drag the app into Applications. Linux: extract the archive and run `Swaralaya/swaralaya`; the distribution needs ALSA, X11/Wayland and graphics runtime libraries. The Linux archive is built on Ubuntu 24.04; older distributions are not guaranteed compatible.
 
-GitHub Actions (`.github/workflows/release.yml`) builds the Windows, macOS and Linux installers. It smoke-tests the packaged Windows app, installs the setup `.exe` silently and tests the installed app, then publishes the release. That takes about 3 minutes, and installed apps update from it.
+Packages are not publisher-signed or notarized. macOS bundles receive an ad-hoc signature. System media controls are currently implemented on Windows only.
 
-Local builds: `npm run dist:win` (or `:mac`, `:linux`). `npm run pack` builds just the app folder using the Electron in `node_modules`. On networks that block `release-assets.githubusercontent.com`, electron-builder can't fetch its NSIS tools, so use the Release workflow there.
+Set the version in `native/Cargo.toml`, refresh `native/Cargo.lock`, and tag the commit `v<version>`. `.github/workflows/release.yml` runs tests before and after release builds on Windows, macOS arm64, macOS Intel and Linux, then packages all four. It verifies Windows installation contents and publishes only after all platforms succeed. Manual workflow runs build downloadable artifacts without publishing a release.
 
-### Layout
+## Validation and migration
 
-```
-src/main/      main process (window, routing, menu, downloads, updates)
-src/preload/   the bridge the pages may use
-src/desktop/   what the app adds to the pages (/__desktop/)
-web/           the website's practice tools, generated by npm run sync-web — don't edit
-vendor/        lamejs, html2pdf, driver.js (pinned, hash-checked)
-scripts/       sync-web, desktop-edition, vendor-libs
-tests/         unit tests; tests/smoke/ drives the real app with Playwright
-build/         icon and macOS entitlements for packaging
-```
+All 54 original native tests pass, plus a Windows media-control regression test (55 total on Windows). Windows debug and fat-LTO release builds and installer generation are checked locally; macOS and Linux require their CI jobs and subsequent hardware testing. Manual checks are deferred to the owner: mini player after scrolling; tempo button hold/release; notation typing, Enter, Ctrl+S/Z/Y and opening PDF; wired-headphone Sam Pakdo timing; microphone recording and intonation report.
 
-## Why a separate repository
+The owner approved retiring the Electron source and tooling with the differences listed above. The native application is now the maintained app on `main`. The previous Electron implementation remains available in Git history; its installed application and user data are not deleted by this repository migration.
 
-The website repo stays the single source of the pages. This repo holds only what makes them an app, plus a generated copy of the site pinned to a website commit, so the two are released on their own schedules.
+## Layout
+
+- `native/src/`: application, DSP, audio, storage and views.
+- `native/assets/`: offline recordings.
+- `native/fonts/`, `native/icons/`, `native/data/`: bundled fonts, icons and catalogue.
+- `native/build.rs`, `native/app.rc`: Windows executable icon resources.
+- `native/packaging/`: installer definition and platform packaging script.
+
+Font license notices are included in `native/fonts/`. Swaralaya is by Madhur Sikarwar.

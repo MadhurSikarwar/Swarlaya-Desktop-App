@@ -67,7 +67,7 @@ mod tests {
     use crate::dsp::segments::{count_adts_frames, priming_offset};
 
     fn asset(name: &str) -> Vec<u8> {
-        std::fs::read(format!("{}/../web/assets/{name}", env!("CARGO_MANIFEST_DIR"))).unwrap()
+        std::fs::read(format!("{}/assets/{name}", env!("CARGO_MANIFEST_DIR"))).unwrap()
     }
 
     #[test]

@@ -72,11 +72,6 @@ impl Store {
         self.touch();
     }
 
-    pub fn remove(&mut self, key: &str) {
-        if self.map.remove(key).is_some() {
-            self.touch();
-        }
-    }
 
     pub fn entries(&self) -> impl Iterator<Item = (&String, &Value)> {
         self.map.iter()

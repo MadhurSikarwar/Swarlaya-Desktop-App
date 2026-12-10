@@ -55,9 +55,6 @@ impl Engine {
         Engine { sr, anchor: None, playing: false, session: 0, seq: 0, ids: HashMap::new(), loaded: Vec::new(), beats_of: HashMap::new() }
     }
 
-    pub fn sr(&self) -> f64 {
-        self.sr
-    }
 
     pub fn id_for(&mut self, key: &str) -> u64 {
         let next = self.ids.len() as u64 + 1;

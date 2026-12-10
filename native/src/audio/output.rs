@@ -114,8 +114,4 @@ impl AudioOut {
         }
         out
     }
-
-    pub fn scope(&self) -> [f32; super::graph::SCOPE_LEN] {
-        *self.shared.scope.lock().unwrap()
-    }
 }

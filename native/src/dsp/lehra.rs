@@ -275,7 +275,6 @@ pub enum Cmd {
     Params { bpm: Option<f64>, pitch: Option<f64>, tanpura_ratio: Option<f64>, looping: Option<bool>, seq: Option<u64> },
     Play { id: u64, session: u64, seq: u64, start_frame: i64, bpm: f64, pitch: f64, tanpura_ratio: f64, looping: bool, start_phase: f64 },
     Switch { id: u64, reset_phase: bool, seq: u64 },
-    Seek { phase: f64, seq: u64 },
     Stop,
 }
 
@@ -379,9 +378,6 @@ impl LehraDsp {
         }
     }
 
-    pub fn is_playing(&self) -> bool {
-        self.playing
-    }
 
     fn find(&self, id: u64) -> Option<Arc<Raag>> {
         self.raags.iter().find(|s| s.raag.id == id).map(|s| s.raag.clone())
@@ -455,10 +451,6 @@ impl LehraDsp {
             Cmd::Switch { id, reset_phase, seq } => {
                 self.seq = seq;
                 self.switch_raag(id, reset_phase);
-            }
-            Cmd::Seek { phase, seq } => {
-                self.seq = seq;
-                self.seek_to(phase);
             }
             Cmd::Stop => {
                 if self.playing && !self.started {
@@ -565,18 +557,6 @@ impl LehraDsp {
         self.pending_report = true;
     }
 
-    fn seek_to(&mut self, phase: f64) {
-        let p = wrap_phase(phase);
-        self.phase = p;
-        if !self.playing || !self.started {
-            return;
-        }
-        let Some(cur) = self.current.clone() else { return };
-        let (best, _) = self.best_segment(&cur);
-        self.spawn_voice(cur, best, p, true);
-        self.reanchor();
-        self.pending_report = true;
-    }
 
     fn reanchor(&mut self) {
         if !self.started {

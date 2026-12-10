@@ -1,96 +1,87 @@
-name: Release
-
-# Push a tag like v1.0.1 (matching "version" in package.json) to build the
-# installers on GitHub's machines and publish them on the Releases page:
-#
-#   1. a draft release is made for the tag
-#   2. Windows, macOS and Linux build in parallel and attach their installers;
-#      the Windows build is then tested twice: the packaged app, and the app as
-#      the installer installs it (silently, the way a user's PC would)
-#   3. if Windows passed, the release is published, and installed copies of the
-#      app update themselves from it
+name: Native release
 on:
   push:
     tags: ['v*']
-
+  workflow_dispatch:
 permissions:
-  contents: write
-
-env:
-  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-  # not code-signed yet: don't look for signing certificates
-  CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-
+  contents: read
 jobs:
-  draft:
-    runs-on: ubuntu-latest
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, macos-15, macos-15-intel, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - name: Create the draft release
-        run: |
-          gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 ||
-            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft \
-              --title "Swaralaya ${GITHUB_REF_NAME#v}" --notes-file .github/release-notes.md
-
-  windows:
-    needs: draft
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-python@v5
         with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm test
-      - name: Build the installer and attach it to the release
-        run: npx electron-builder --win --publish always
-      - name: Test the packaged app
-        run: node tests/smoke/electron-smoke.mjs release/win-unpacked/Swaralaya.exe
-        env:
-          SWARALAYA_NO_UPDATES: '1'
-      - name: Install it silently and test the installed app
+          python-version: '3.12'
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libasound2-dev libudev-dev libxkbcommon-dev pkg-config
+      - name: Install Rust
+        run: rustup update stable --no-self-update
+      - name: Select stable Rust
+        run: rustup default stable
+      - name: Verify release tag matches Cargo version
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: python
+        run: |
+          import os, tomllib
+          with open('native/Cargo.toml', 'rb') as f:
+              version = tomllib.load(f)['package']['version']
+          assert os.environ['GITHUB_REF_NAME'] == 'v' + version, 'Tag must match native/Cargo.toml'
+      - name: Test before build
+        working-directory: native
+        run: cargo test --locked
+      - name: Release build (fat LTO)
+        working-directory: native
+        run: cargo build --release --locked
+      - name: Test after build
+        working-directory: native
+        run: cargo test --locked
+      - name: Install Inno Setup
+        if: runner.os == 'Windows'
         shell: pwsh
-        env:
-          SWARALAYA_NO_UPDATES: '1'
         run: |
-          $setup = Get-ChildItem release -Filter 'Swaralaya-Setup-*.exe' | Select-Object -First 1
-          Write-Host "Installing $($setup.Name) ($([math]::Round($setup.Length / 1MB)) MB)"
-          Start-Process -FilePath $setup.FullName -ArgumentList '/S' -Wait
-          $exe = Join-Path $env:LOCALAPPDATA 'Programs\Swaralaya\Swaralaya.exe'
-          if (-not (Test-Path $exe)) { throw "The installer did not put the app at $exe" }
-          node tests/smoke/electron-smoke.mjs $exe
-          if ($LASTEXITCODE -ne 0) { throw 'The installed app failed its checks' }
-
-  mac:
-    needs: draft
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+          $compilerSetup = Join-Path $env:RUNNER_TEMP 'innosetup-6.7.3.exe'
+          Invoke-WebRequest 'https://github.com/jrsoftware/issrc/releases/download/is-6_7_3/innosetup-6.7.3.exe' -OutFile $compilerSetup
+          $install = Start-Process -FilePath $compilerSetup -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER' -WindowStyle Hidden -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw 'Inno Setup installation failed' }
+      - name: Package native application
+        run: python native/packaging/package.py
+      - name: Verify Windows installation
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem release -Filter '*.exe' | Select-Object -First 1
+          $destination = Join-Path $env:RUNNER_TEMP 'swaralaya-install'
+          $install = Start-Process -FilePath $setup.FullName -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=$destination") -WindowStyle Hidden -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw 'Installer failed' }
+          if (-not (Test-Path "$destination/swaralaya.exe")) { throw 'Missing installed executable' }
+          if (-not (Test-Path "$destination/assets/Metronome.aac")) { throw 'Missing installed audio' }
+      - uses: actions/upload-artifact@v4
         with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npx electron-builder --mac --arm64 --x64 --publish always
-
-  linux:
-    needs: draft
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npx electron-builder --linux --publish always
-
+          name: native-${{ matrix.os }}
+          path: release/*
+          if-no-files-found: error
   publish:
-    needs: [windows, mac, linux]
-    # the Windows installer is what matters most: publish when it passed, even if another platform didn't
-    if: ${{ !cancelled() && needs.windows.result == 'success' }}
-    runs-on: ubuntu-latest
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
     steps:
-      - name: Publish the release
-        run: gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: native-*
+          path: release
+          merge-multiple: true
+      - name: Publish only after every platform passes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" release/* --verify-tag --draft --title "Swaralaya ${GITHUB_REF_NAME#v}" --notes-file .github/release-notes.md
+          gh release edit "$GITHUB_REF_NAME" --draft=false --latest

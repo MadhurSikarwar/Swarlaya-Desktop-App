@@ -10,7 +10,7 @@ use serde_json::{json, Value};
 
 use crate::app::Message;
 use crate::audio::graph::AudioCmd;
-use crate::ctx::{Ctx, Waiter};
+use crate::ctx::Ctx;
 use crate::dsp::fx::{Biquad, FilterType, Param};
 use crate::dsp::voice::{lcg_noise, Bus, Drone, OneShot, Wave};
 use crate::lehra::sounds::style_key;
@@ -82,8 +82,6 @@ pub enum Kind {
 pub struct Kriya {
     pub kind: Kind,
     pub finger: Option<&'static str>,
-    pub anga: usize,
-    pub first: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -121,19 +119,18 @@ fn subscript(n: u32) -> &'static str {
 pub fn tala_structure(name: Option<&str>, def: &TalaDef, kalai: usize) -> TalaStructure {
     let mut beats: Vec<Kriya> = Vec::new();
     let mut angas: Vec<Anga> = Vec::new();
-    let push = |beats: &mut Vec<Kriya>, angas: &[Anga], kind: Kind, finger: Option<&'static str>, anga: usize| {
-        let first = beats.len() == angas[anga].start;
-        beats.push(Kriya { kind, finger, anga, first });
+    let push = |beats: &mut Vec<Kriya>, kind: Kind, finger: Option<&'static str>| {
+        beats.push(Kriya { kind, finger });
         for _ in 1..kalai {
-            beats.push(Kriya { kind: Kind::Hold, finger: None, anga, first: false });
+            beats.push(Kriya { kind: Kind::Hold, finger: None });
         }
     };
     match def {
         TalaDef::Chapu(groups) => {
-            for (g, &len) in groups.iter().enumerate() {
+            for &len in groups.iter() {
                 angas.push(Anga { symbol: len.to_string(), start: beats.len(), length: len as usize * kalai });
                 for i in 0..len {
-                    push(&mut beats, &angas, if i == 0 { Kind::Clap } else { Kind::Count }, None, g);
+                    push(&mut beats, if i == 0 { Kind::Clap } else { Kind::Count }, None);
                 }
             }
             let notation = groups.iter().map(u32::to_string).collect::<Vec<_>>().join("+");
@@ -142,7 +139,7 @@ pub fn tala_structure(name: Option<&str>, def: &TalaDef, kalai: usize) -> TalaSt
         TalaDef::Suladi { family, jati } => {
             let n = JATIS.iter().find(|j| j.0 == *jati).map_or(4, |j| j.1);
             let symbols = FAMILIES.iter().find(|f| f.0 == *family).map_or(&['I'][..], |f| f.1);
-            for (a, &symbol) in symbols.iter().enumerate() {
+            for &symbol in symbols.iter() {
                 let count = match symbol {
                     'I' => n as usize,
                     'O' => 2,
@@ -150,14 +147,14 @@ pub fn tala_structure(name: Option<&str>, def: &TalaDef, kalai: usize) -> TalaSt
                 };
                 let sym = if symbol == 'I' { format!("I{}", subscript(n)) } else { symbol.to_string() };
                 angas.push(Anga { symbol: sym, start: beats.len(), length: count * kalai });
-                push(&mut beats, &angas, Kind::Clap, None, a);
+                push(&mut beats, Kind::Clap, None);
                 if symbol == 'I' {
                     for i in 1..n as usize {
-                        push(&mut beats, &angas, Kind::Finger, Some(FINGERS[(i - 1) % FINGERS.len()]), a);
+                        push(&mut beats, Kind::Finger, Some(FINGERS[(i - 1) % FINGERS.len()]));
                     }
                 }
                 if symbol == 'O' {
-                    push(&mut beats, &angas, Kind::Wave, None, a);
+                    push(&mut beats, Kind::Wave, None);
                 }
             }
             let notation = angas.iter().map(|a| a.symbol.clone()).collect::<Vec<_>>().join(" ");
@@ -316,8 +313,6 @@ pub enum Msg {
     BpmInput(String),
     BpmSubmit,
     BpmStep(i32),
-    Undo,
-    Redo,
 }
 
 pub struct Carnatic {
@@ -693,7 +688,6 @@ impl Carnatic {
                 self.set_bpm(v);
             }
             Msg::BpmStep(d) => self.set_bpm(self.s.bpm as i64 + d as i64),
-            Msg::Undo | Msg::Redo => {}
         }
         self.save(ctx);
         task
@@ -715,10 +709,6 @@ impl Carnatic {
             "down" => self.update(Msg::BpmStep(-2), ctx),
             _ => Task::none(),
         }
-    }
-
-    pub fn on_raag_ready(&mut self, _ctx: &mut Ctx, _id: u64, _w: Waiter, _r: Result<(), Arc<str>>) -> Task<Message> {
-        Task::none()
     }
 }
 
@@ -767,7 +757,7 @@ mod tests {
         let custom = tala_structure(None, &TalaDef::Suladi { family: "jhampa", jati: "misra" }, 1);
         assert_eq!(custom.name, "Misra jati Jhampa");
         assert_eq!(custom.beats.len(), 10);
-        let thumb = Kriya { kind: Kind::Finger, finger: Some("thumb"), anga: 0, first: false };
+        let thumb = Kriya { kind: Kind::Finger, finger: Some("thumb") };
         assert_eq!(kriya_label(&thumb), "Thumb");
     }
 

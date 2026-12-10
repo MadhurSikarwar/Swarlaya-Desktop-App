@@ -54,7 +54,8 @@ pub enum Modal {
 #[derive(Clone, Debug)]
 pub enum Message {
     Tick(Instant),
-    Frame(Instant),
+    #[cfg(windows)]
+    MediaWindow(usize),
     Key(keyboard::Event),
     Nav(Page),
     OpenModal(Modal),
@@ -83,6 +84,12 @@ pub enum Message {
 }
 
 pub struct App {
+    #[cfg(windows)]
+    media: Option<crate::media::Media>,
+    #[cfg(windows)]
+    media_hwnd: usize,
+    #[cfg(windows)]
+    media_failed: bool,
     pub ctx: Ctx,
     pub lehra: Lehra,
     pub carnatic: carnatic::Carnatic,
@@ -113,6 +120,12 @@ impl App {
         let notation = notation::Notation::new(&ctx);
         let goal_text = riyaz::goal_minutes(&ctx.store).to_string();
         let app = App {
+            #[cfg(windows)]
+            media: None,
+            #[cfg(windows)]
+            media_hwnd: 0,
+            #[cfg(windows)]
+            media_failed: false,
             ctx,
             lehra,
             carnatic,
@@ -127,12 +140,26 @@ impl App {
             started: Instant::now(),
             last_frame: Instant::now(),
         };
-        (app, Task::batch([restore, window::latest().map(|_| Message::Noop)]))
+        #[cfg(windows)]
+        let media = window::latest().then(|id| match id {
+            Some(id) => window::run(id, |window| {
+                use iced::window::raw_window_handle::RawWindowHandle;
+                match window.window_handle().map(|h| h.as_raw()) {
+                    Ok(RawWindowHandle::Win32(h)) => h.hwnd.get() as usize,
+                    _ => 0,
+                }
+            }).map(Message::MediaWindow),
+            None => Task::none(),
+        });
+        #[cfg(not(windows))]
+        let media = Task::none();
+        (app, Task::batch([restore, media]))
     }
 
     /// Anything moving on screen (needs ~60 fps).
     fn animating(&self) -> bool {
         self.lehra.is_playing
+            || self.lehra.is_adjusting_tempo()
             || self.lehra.loading
             || self.lehra.rec.is_recording()
             || self.lehra.rec.playing.is_some()
@@ -182,10 +209,37 @@ impl App {
         self.notation.sa = self.lehra.pitch_hz;
         self.notation.bpm = self.lehra.bpm;
         match msg {
-            Message::Tick(now) | Message::Frame(now) => {
+            #[cfg(windows)]
+            Message::MediaWindow(hwnd) => { self.media_hwnd = hwnd; Task::none() }
+            Message::Tick(now) => {
                 self.last_frame = now;
                 self.ctx.expire_toasts();
                 let mut tasks = vec![self.lehra.tick(&mut self.ctx)];
+                #[cfg(windows)]
+                {
+                    if !self.lehra.media_output || !matches!(self.ctx.page, Page::Lehra | Page::Hindustani) {
+                        self.media = None;
+                        self.media_failed = false;
+                    } else if self.media.is_none() && self.media_hwnd != 0 && !self.media_failed {
+                        match crate::media::Media::new(self.media_hwnd) {
+                            Ok(media) => self.media = Some(media),
+                            Err(e) => {
+                                self.media_failed = true;
+                                self.ctx.toast(&format!("System media controls unavailable: {e}"), crate::ctx::ToastKind::Error);
+                            }
+                        }
+                    }
+                    if let Some(media) = self.media.as_mut() {
+                        for command in media.commands() {
+                            tasks.push(self.lehra.update(command, &mut self.ctx));
+                        }
+                        if let Err(e) = media.sync(self.lehra.raag.as_deref().unwrap_or("Lehra Player"), self.lehra.is_playing, self.lehra.status != "Paused") {
+                            self.ctx.toast(&format!("System media controls unavailable: {e}"), crate::ctx::ToastKind::Error);
+                            self.media = None;
+                            self.media_failed = true;
+                        }
+                    }
+                }
                 tasks.push(self.carnatic.tick(&mut self.ctx));
                 tasks.push(self.games.tick(&mut self.ctx));
                 tasks.push(self.notation.tick(&mut self.ctx));

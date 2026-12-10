@@ -451,7 +451,7 @@ fn report_view(rep: &crate::tuner::IntonationReport) -> Element<'_, Message> {
     }))
     .spacing(6)
     .wrap();
-    column![summary, canvas(draw::Intonation { report: rep }).width(Length::Fill).height(180), legend, swaras].spacing(10).into()
+    column![summary, muted(format!("{:.1}s voiced / {:.1}s held", rep.voiced_sec, rep.held_sec)), canvas(draw::Intonation { report: rep }).width(Length::Fill).height(180), legend, swaras].spacing(10).into()
 }
 
 fn export_view(app: &App) -> Element<'_, Message> {

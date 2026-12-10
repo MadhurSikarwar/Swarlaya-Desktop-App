@@ -141,29 +141,6 @@ impl Taal {
             })
             .collect()
     }
-
-    /// The theka over every cycle of the recording: (matra, bol, marker), or
-    /// None when there is no theka or it doesn't match the cycle.
-    pub fn theka_matras(&self) -> Option<Vec<(u32, String, String)>> {
-        let vibhags = self.theka_vibhags()?;
-        let len = self.cycle_length();
-        if vibhags.iter().map(Vec::len).sum::<usize>() != len as usize {
-            return None;
-        }
-        let markers = self.vibhag_markers();
-        let mut out = Vec::new();
-        for c in 0..self.cycles.max(1) {
-            let mut m = 1;
-            for v in &vibhags {
-                for (i, bol) in v.iter().enumerate() {
-                    let marker = if i == 0 { markers.get(&m).cloned().unwrap_or_default() } else { String::new() };
-                    out.push((c * len + m, bol.clone(), marker));
-                    m += 1;
-                }
-            }
-        }
-        Some(out)
-    }
 }
 
 #[derive(Clone, Debug)]

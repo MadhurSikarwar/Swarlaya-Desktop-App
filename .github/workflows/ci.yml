@@ -1,21 +1,25 @@
-name: CI
-
+name: Native CI
 on:
   push:
-    branches: [main]
+    branches: [main, native-rewrite]
   pull_request:
-
+permissions:
+  contents: read
 jobs:
   test:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, macos-15, macos-15-intel, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-        env:
-          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
-      - run: npm run lint
-      - run: npm test
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libasound2-dev libudev-dev libxkbcommon-dev pkg-config
+      - run: rustup update stable --no-self-update
+      - run: rustup default stable
+      - run: cargo test --locked
+        working-directory: native
+      - run: cargo build --locked
+        working-directory: native

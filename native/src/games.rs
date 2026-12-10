@@ -260,8 +260,6 @@ pub struct Hit {
 
 pub struct Round {
     pub stage_index: usize,
-    pub lehra_raag: String,
-    pub lehra_instrument: String,
     pub taal: &'static Taal,
     pub cycle_beats: u32,
     pub cycles: u32,
@@ -304,8 +302,6 @@ pub enum Msg {
     SamStart(usize),
     SamTap,
     SamQuit,
-    Undo,
-    Redo,
 }
 
 pub struct Games {
@@ -338,7 +334,7 @@ pub struct Games {
     /// hand position in the cycle (0–1), the matra lit, hand hidden
     pub hand: Option<(f64, u32, bool)>,
     loading: u64,
-    pending_stage: Option<(u64, usize, String, String, &'static Taal)>,
+    pending_stage: Option<(u64, usize, &'static Taal)>,
 }
 
 impl Games {
@@ -598,14 +594,14 @@ impl Games {
             self.sam_prompt = format!("Couldn't start the lehra: {}", ctx.audio_error.clone().unwrap_or_default());
             return Task::none();
         }
-        self.pending_stage = Some((id, i, instrument, raag, taal));
+        self.pending_stage = Some((id, i, taal));
         let (_, load) = ctx.request_raag(Waiter::Sam(id), &file, taal, tuning);
         Task::batch([prepare, load])
     }
 
     pub fn on_raag_ready(&mut self, ctx: &mut Ctx, raag_id: u64, waiter: Waiter, result: Result<(), Arc<str>>) -> Task<Message> {
         let Waiter::Sam(id) = waiter else { return Task::none() };
-        let Some((pid, i, instrument, raag, taal)) = self.pending_stage.take() else { return Task::none() };
+        let Some((pid, i, taal)) = self.pending_stage.take() else { return Task::none() };
         if pid != id || id != self.loading {
             return Task::none();
         }
@@ -618,8 +614,6 @@ impl Games {
         ctx.engine.play(out, raag_id, stage.bpm as f64, self.sa / BASE_HZ, self.sa / TANPURA_BASE_HZ, true, LEAD_SEC, 0.0);
         self.round = Some(Round {
             stage_index: i,
-            lehra_raag: raag,
-            lehra_instrument: instrument,
             taal,
             cycle_beats: taal.beats,
             cycles: stage.cycles,
@@ -850,7 +844,6 @@ impl Games {
         self.progress = Progress::load(ctx);
     }
 
-    pub fn save(&mut self, _ctx: &mut Ctx) {}
 
     pub fn update(&mut self, msg: Msg, ctx: &mut Ctx) -> Task<Message> {
         match msg {
@@ -879,7 +872,6 @@ impl Games {
             Msg::SamStart(i) => return self.start_stage(ctx, i),
             Msg::SamTap => self.tap(ctx, Instant::now()),
             Msg::SamQuit => self.stop_sam(ctx, true),
-            Msg::Undo | Msg::Redo => {}
         }
         Task::none()
     }

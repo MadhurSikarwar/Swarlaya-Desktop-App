@@ -39,7 +39,6 @@ pub const RADIUS_SM: f32 = 11.0;
 pub const BODY: Font = Font::with_name("Outfit");
 pub const MEDIUM: Font = Font { weight: Weight::Medium, ..BODY };
 pub const SEMI: Font = Font { weight: Weight::Semibold, ..BODY };
-pub const BOLD: Font = Font { weight: Weight::Bold, ..BODY };
 pub const DISPLAY: Font = Font { weight: Weight::Semibold, ..Font::with_name("Cinzel") };
 pub const DISPLAY_BOLD: Font = Font { weight: Weight::Bold, ..Font::with_name("Cinzel") };
 
@@ -444,8 +443,4 @@ pub fn tool_box<'a>(title: &'a str, subtitle: &'a str, open: bool, toggle: Messa
 
 pub fn spacer() -> Space {
     Space::new().width(Length::Fill)
-}
-
-pub fn vspace(h: f32) -> Space {
-    Space::new().height(h)
 }

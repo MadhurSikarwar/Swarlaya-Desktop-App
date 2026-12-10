@@ -72,10 +72,13 @@ pub enum Msg {
     SelectTaal(String),
     SelectRaag(String),
     TogglePlay,
+    #[cfg(windows)]
+    MediaPlay,
+    #[cfg(windows)]
+    MediaPause,
     Stop,
     ToggleLoop,
     TempoSlider(f64),
-    TempoStep(i32),
     TempoHold(i32),
     TempoRelease,
     TempoPreset(u32),
@@ -1275,6 +1278,15 @@ impl Lehra {
             }
             Msg::SelectRaag(name) => self.select_raag(&name, ctx),
             Msg::TogglePlay => self.toggle_play(ctx),
+            #[cfg(windows)]
+            Msg::MediaPlay => {
+                if self.is_playing || self.loading { Task::none() } else { self.toggle_play(ctx) }
+            }
+            #[cfg(windows)]
+            Msg::MediaPause => {
+                if self.loading { self.stop(ctx); } else { self.pause(ctx); }
+                Task::none()
+            }
             Msg::Stop => {
                 self.stop(ctx);
                 Task::none()
@@ -1291,7 +1303,6 @@ impl Lehra {
                 let bpm = self.progress_to_bpm(p);
                 self.change_tempo(ctx, bpm)
             }
-            Msg::TempoStep(d) => self.change_tempo(ctx, self.bpm as f64 + d as f64),
             Msg::TempoHold(d) => {
                 self.hold = Some((d, Instant::now() + Duration::from_millis(80)));
                 self.change_tempo(ctx, self.bpm as f64 + d as f64)
@@ -1637,10 +1648,15 @@ impl Lehra {
         t
     }
 
+    pub fn is_adjusting_tempo(&self) -> bool {
+        self.hold.is_some()
+    }
+
     /// Leaving the Lehra page (lehra/index.js leaveLehra).
     pub fn leave(&mut self, ctx: &mut Ctx) -> Task<Message> {
+        self.hold = None;
         let finish = self.rec.stop(ctx);
-        if self.is_playing {
+        if self.is_playing || self.loading {
             self.stop(ctx);
         }
         finish
@@ -1786,6 +1802,25 @@ impl Default for Lehra {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(windows)]
+    #[test]
+    fn repeated_media_play_does_not_cancel_loading_and_pause_cancels_it() {
+        let mut ctx = Ctx::new(crate::store::Store::memory());
+        let mut player = Lehra::new();
+        player.loading = true;
+        let fetch = player.fetch_id;
+        let _ = player.update(Msg::MediaPlay, &mut ctx);
+        let _ = player.update(Msg::MediaPlay, &mut ctx);
+        assert!(player.loading);
+        assert_eq!(player.fetch_id, fetch);
+        let _ = player.update(Msg::MediaPause, &mut ctx);
+        assert!(!player.loading);
+        assert!(!player.is_playing);
+        assert!(player.fetch_id > fetch);
+        let _ = player.update(Msg::MediaPause, &mut ctx);
+        assert!(!player.is_playing);
+    }
 
     #[test]
     fn laya_ramps_and_stops_at_target() {

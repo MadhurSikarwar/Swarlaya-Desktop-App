@@ -1,5 +1,5 @@
 //! Where the audio assets are: an `assets` folder next to the executable
-//! (the installed app), or the web app's `web/assets` while developing.
+//! (the installed app), native/assets while developing, or macOS Resources.
 
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
@@ -11,7 +11,7 @@ fn locate() -> Option<PathBuf> {
     let exe = std::env::current_exe().ok()?;
     let mut dir = exe.parent().map(Path::to_path_buf);
     while let Some(d) = dir {
-        for candidate in [d.join("assets"), d.join("web").join("assets")] {
+        for candidate in [d.join("assets"), d.join("Resources").join("assets")] {
             if candidate.join("Metronome.aac").is_file() {
                 return Some(candidate);
             }

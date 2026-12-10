@@ -12,7 +12,6 @@ use realfft::{ComplexToReal, RealFftPlanner, RealToComplex};
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum FilterType {
     Lowpass,
-    Highpass,
     Bandpass,
     Lowshelf,
     Highshelf,
@@ -65,19 +64,12 @@ impl Biquad {
         let a = 10f64.powf(self.gain_db / 40.0);
         let (b0, b1, b2, a0, a1, a2);
         match self.kind {
-            FilterType::Lowpass | FilterType::Highpass => {
-                // Q is in dB for these two (Web Audio spec).
+            FilterType::Lowpass => {
+                // Q is in dB for the lowpass filter (Web Audio spec).
                 let alpha = sin / (2.0 * 10f64.powf(self.q / 20.0));
-                let lp = self.kind == FilterType::Lowpass;
-                if lp {
-                    b0 = (1.0 - cos) / 2.0;
-                    b1 = 1.0 - cos;
-                    b2 = (1.0 - cos) / 2.0;
-                } else {
-                    b0 = (1.0 + cos) / 2.0;
-                    b1 = -(1.0 + cos);
-                    b2 = (1.0 + cos) / 2.0;
-                }
+                b0 = (1.0 - cos) / 2.0;
+                b1 = 1.0 - cos;
+                b2 = (1.0 - cos) / 2.0;
                 a0 = 1.0 + alpha;
                 a1 = -2.0 * cos;
                 a2 = 1.0 - alpha;
@@ -194,12 +186,6 @@ impl Param {
         }
         prev_v
     }
-
-    pub fn end_time(&self) -> f64 {
-        self.events.iter().map(|e| match *e {
-            Ramp::Set(t, _) | Ramp::Linear(t, _) | Ramp::Exp(t, _) => t,
-        }).fold(0.0, f64::max)
-    }
 }
 
 /// One-pole smoothing like `setTargetAtTime(v, now, tau)`.
@@ -218,9 +204,6 @@ impl Smoothed {
     pub fn next(&mut self) -> f32 {
         self.current += (self.target - self.current) * self.coef;
         self.current
-    }
-    pub fn settled(&self) -> bool {
-        (self.target - self.current).abs() < 1e-5
     }
 }
 

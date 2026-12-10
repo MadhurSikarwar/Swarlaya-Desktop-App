@@ -127,6 +127,7 @@ fn fx(app: &App) -> Element<'_, Message> {
         level("Treble", l.fx_treble, -12..=12, db(l.fx_treble), |v| Message::Lehra(lehra::Msg::FxTreble(v))),
         level("Reverb", l.fx_reverb as i32, 0..=100, format!("{}%", l.fx_reverb), |v| Message::Lehra(lehra::Msg::FxReverb(v as u32))),
         muted("The effects apply to the lehra and the tanpura, and to exported audio."),
+        switch("Lock-screen controls (Windows)", l.media_output, |on| Message::Lehra(lehra::Msg::MediaOutput(on))),
     ]
     .spacing(16)
     .into()
