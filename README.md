@@ -2,6 +2,19 @@
 
 Indian classical practice studio written in Rust: iced 0.14 for the interface, cpal 0.18 for audio, and symphonia 0.6 for decoding. The native app lives in `native/`.
 
+## Download
+
+Swaralaya 2.0.0 (native):
+
+| Platform | Download |
+| --- | --- |
+| Windows x64 | [Swaralaya-Setup-2.0.0-windows-x64.exe](https://github.com/MadhurSikarwar/Swarlaya-Desktop-App/releases/download/v2.0.0/Swaralaya-Setup-2.0.0-windows-x64.exe) |
+| macOS Apple silicon | [Swaralaya-2.0.0-macos-arm64.dmg](https://github.com/MadhurSikarwar/Swarlaya-Desktop-App/releases/download/v2.0.0/Swaralaya-2.0.0-macos-arm64.dmg) |
+| macOS Intel | [Swaralaya-2.0.0-macos-x64.dmg](https://github.com/MadhurSikarwar/Swarlaya-Desktop-App/releases/download/v2.0.0/Swaralaya-2.0.0-macos-x64.dmg) |
+| Linux x64 | [Swaralaya-2.0.0-linux-x64.tar.gz](https://github.com/MadhurSikarwar/Swarlaya-Desktop-App/releases/download/v2.0.0/Swaralaya-2.0.0-linux-x64.tar.gz) |
+
+All versions, including the earlier Electron 1.x builds, are on the [Releases page](https://github.com/MadhurSikarwar/Swarlaya-Desktop-App/releases).
+
 ## Features
 
 - Lehra player with tempo and Sa controls, tanpura, metronome, laya trainer, practice timer, presets, mini player, and WAV/MP3 export.
@@ -19,7 +32,7 @@ Guided tours are deliberately omitted in this version. The native interface reta
 Install stable Rust and the platform C/C++ toolchain. Windows requires the Visual Studio C++ build tools and Windows SDK. macOS requires Xcode command-line tools. On Ubuntu:
 
 ```sh
-sudo apt-get install build-essential pkg-config libasound2-dev libudev-dev libxkbcommon-dev
+sudo apt-get install build-essential pkg-config libasound2-dev libudev-dev libxkbcommon-dev libwayland-dev
 ```
 
 From the repository root:
@@ -54,7 +67,7 @@ Windows installs per user into `Swaralaya Native`, with shortcuts and an uninsta
 
 Packages are not publisher-signed or notarized. macOS bundles receive an ad-hoc signature. System media controls are currently implemented on Windows only.
 
-Set the version in `native/Cargo.toml`, refresh `native/Cargo.lock`, and tag the commit `v<version>`. `.github/workflows/release.yml` runs tests before and after release builds on Windows, macOS arm64, macOS Intel and Linux, then packages all four. It verifies Windows installation contents and publishes only after all platforms succeed. Manual workflow runs build downloadable artifacts without publishing a release.
+Set the version in `native/Cargo.toml`, refresh `native/Cargo.lock`, update the links under **Download** above, and tag the commit `v<version>`. `.github/workflows/release.yml` runs tests before and after release builds on Windows, macOS arm64, macOS Intel and Linux, then packages all four. It verifies Windows installation contents and publishes only after all platforms succeed. Manual workflow runs build downloadable artifacts without publishing a release.
 
 ## Validation and migration
 
