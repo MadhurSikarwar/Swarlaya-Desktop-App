@@ -4,6 +4,7 @@ use iced::widget::{button, canvas, column, container, row, text, text_input};
 use iced::{Alignment, Element, Length};
 
 use super::draw;
+use super::icons::*;
 use super::style::*;
 use crate::app::{App, Message, Modal};
 use crate::lehra::{self, preset_summary, Lehra};
@@ -13,7 +14,7 @@ use crate::tuner_ui::{self, Closeness};
 
 pub fn content(app: &App, m: Modal) -> (&'static str, Element<'_, Message>, bool) {
     match m {
-        Modal::Shortcuts => ("Keyboard Shortcuts", shortcuts(), false),
+        Modal::Shortcuts => ("Keyboard Shortcuts", shortcuts(), true),
         Modal::Presets => ("Presets", presets(app), false),
         Modal::Fx => ("Studio Effects", fx(app), false),
         Modal::Tuner => ("Swar Tuner", tuner(app), false),
@@ -25,42 +26,83 @@ pub fn content(app: &App, m: Modal) -> (&'static str, Element<'_, Message>, bool
     }
 }
 
+/// A keycap: a raised key with a darker lower edge.
 fn kbd<'a>(k: &'a str) -> Element<'a, Message> {
-    container(text(k).font(SEMI).size(12).color(TEXT)).padding([2, 8]).style(outline_style(HOVER, BORDER_GOLD, 6.0)).into()
+    container(text(k).font(SEMI).size(11).color(GOLD_LIGHT))
+        .padding([3, 7])
+        .center_x(Length::Shrink)
+        .style(|_| iced::widget::container::Style {
+            background: Some(vgrad(iced::Color::from_rgb8(0x2a, 0x23, 0x18), iced::Color::from_rgb8(0x1b, 0x16, 0x0f))),
+            border: iced::Border { color: BORDER_GOLD, width: 1.0, radius: 6.0.into() },
+            shadow: iced::Shadow { color: iced::Color::from_rgba8(0, 0, 0, 0.55), offset: iced::Vector::new(0.0, 2.0), blur_radius: 0.0 },
+            ..Default::default()
+        })
+        .into()
 }
 
-fn shortcut_row<'a>(keys: &[&'a str], what: &'a str) -> Element<'a, Message> {
-    row![row(keys.iter().map(|k| kbd(k))).spacing(4).width(170), t(what)].spacing(12).align_y(Alignment::Center).into()
+/// Keys on the left (`or` between alternatives), what they do on the right.
+fn shortcut_row<'a>(keys: &[&'a str], what: &'a str, alternatives: bool) -> Element<'a, Message> {
+    let mut caps = row![].spacing(4).align_y(Alignment::Center);
+    for (i, k) in keys.iter().enumerate() {
+        if i > 0 && alternatives {
+            caps = caps.push(text("or").font(BODY).size(11).color(MUTED));
+        }
+        caps = caps.push(kbd(k));
+    }
+    row![caps.width(104), text(what).font(BODY).size(13).color(TEXT).width(Length::Fill)].spacing(10).align_y(Alignment::Center).into()
+}
+
+/// One group of shortcuts in its own inset panel.
+fn shortcut_group<'a>(title: &'a str, rows: Vec<Element<'a, Message>>) -> Element<'a, Message> {
+    container(column![text(title).font(SEMI).size(12).color(GOLD)].extend(rows).spacing(9)).padding([14, 16]).width(Length::Fill).style(inset_style).into()
 }
 
 fn shortcuts<'a>() -> Element<'a, Message> {
+    let lehra = shortcut_group(
+        "Lehra Player",
+        vec![
+            shortcut_row(&["Space"], "Play / pause", false),
+            shortcut_row(&["S"], "Stop", false),
+            shortcut_row(&["↑", "↓"], "Tempo ± 1 BPM (Shift: ± 5)", false),
+            shortcut_row(&["T"], "Tap tempo", false),
+            shortcut_row(&["L"], "Loop on / off", false),
+            shortcut_row(&["M"], "Metronome on / off", false),
+            shortcut_row(&["R"], "Record riyaz on / off", false),
+            shortcut_row(&["F"], "Full screen", false),
+            shortcut_row(&["/"], "Find a raag", false),
+            shortcut_row(&["?"], "This list", false),
+        ],
+    );
+    let carnatic = shortcut_group(
+        "Carnatic",
+        vec![
+            shortcut_row(&["Space", "T"], "Talam start / stop", true),
+            shortcut_row(&["D"], "Drone start / stop", false),
+            shortcut_row(&["↑", "↓"], "Talam tempo", false),
+        ],
+    );
+    let notation = shortcut_group(
+        "Notation",
+        vec![
+            shortcut_row(&["Ctrl", "Z"], "Undo", false),
+            shortcut_row(&["Ctrl", "Y"], "Redo", false),
+            shortcut_row(&["Ctrl", "S"], "Save in your library", false),
+            shortcut_row(&["Enter"], "Next cell", false),
+        ],
+    );
+    let everywhere = shortcut_group(
+        "Everywhere",
+        vec![shortcut_row(&["F11"], "Full screen", false), shortcut_row(&["Esc"], "Close a dialog or leave full screen", false)],
+    );
     column![
-        panel_title("LEHRA PLAYER"),
-        shortcut_row(&["Space"], "Play / pause"),
-        shortcut_row(&["S"], "Stop"),
-        shortcut_row(&["↑", "↓"], "Tempo ± 1 BPM — with Shift, ± 5"),
-        shortcut_row(&["T"], "Tap tempo"),
-        shortcut_row(&["L"], "Loop on / off"),
-        shortcut_row(&["M"], "Metronome on / off"),
-        shortcut_row(&["R"], "Record riyaz on / off"),
-        shortcut_row(&["F"], "Fullscreen"),
-        shortcut_row(&["/"], "Find a raag"),
-        shortcut_row(&["?"], "This list"),
-        panel_title("CARNATIC"),
-        shortcut_row(&["Space", "T"], "Talam start / stop"),
-        shortcut_row(&["D"], "Drone start / stop"),
-        shortcut_row(&["↑", "↓"], "Talam tempo"),
-        panel_title("NOTATION"),
-        shortcut_row(&["Ctrl", "Z"], "Undo"),
-        shortcut_row(&["Ctrl", "Y"], "Redo"),
-        shortcut_row(&["Ctrl", "S"], "Save in your library"),
-        shortcut_row(&["Enter"], "Next cell"),
-        panel_title("EVERYWHERE"),
-        shortcut_row(&["F11"], "Fullscreen"),
-        shortcut_row(&["Esc"], "Close a dialog or leave fullscreen"),
+        row![
+            container(lehra).width(Length::FillPortion(1)),
+            column![carnatic, notation, everywhere].spacing(12).width(Length::FillPortion(1)),
+        ]
+        .spacing(12),
         muted("They work whenever you aren't typing in a field."),
     ]
-    .spacing(10)
+    .spacing(14)
     .into()
 }
 
@@ -93,7 +135,7 @@ fn presets(app: &App) -> Element<'_, Message> {
             item.push(button(text("Delete").size(13)).padding([6, 12]).style(danger_btn).on_press(lm(lehra::Msg::PresetDelete(name.clone()))))
                 .push(btn("Keep", lm(lehra::Msg::PresetDeleteConfirm(None))))
         } else {
-            item.push(button(text("×").size(15)).padding([4, 10]).style(ghost_btn).on_press(lm(lehra::Msg::PresetDeleteConfirm(Some(name.clone())))))
+            item.push(icon_btn(Icon::Close, 12.0, Some(lm(lehra::Msg::PresetDeleteConfirm(Some(name.clone()))))))
         };
         c = c.push(container(item).padding([8, 12]).style(card_style));
     }
@@ -268,7 +310,7 @@ fn library(app: &App) -> Element<'_, Message> {
             item.push(button(text("Delete").size(13)).padding([6, 12]).style(danger_btn).on_press(nm(notation::Msg::Delete(e.name.clone()))))
                 .push(btn("Keep", nm(notation::Msg::ConfirmDelete(None))))
         } else {
-            item.push(button(text("×").size(15)).padding([4, 10]).style(ghost_btn).on_press(nm(notation::Msg::Delete(e.name.clone()))))
+            item.push(icon_btn(Icon::Close, 12.0, Some(nm(notation::Msg::Delete(e.name.clone())))))
         };
         c = c.push(container(item).padding([8, 12]).style(card_style));
     }

@@ -3,6 +3,7 @@
 use iced::widget::{button, column, container, row, text, text_input, Space};
 use iced::{Alignment, Element, Length};
 
+use super::icons::*;
 use super::style::*;
 use crate::app::{App, Message, Modal};
 use crate::notation::{matras_per_line, palette, templates, Cell, Lang, Mode, Modifier, Msg, System, CELL_INPUT, FORMAT_OPTS, TAALS};
@@ -65,13 +66,17 @@ fn workspace(app: &App) -> Element<'_, Message> {
     .spacing(10)
     .wrap();
     let actions = row![
-        button(text(if n.is_playing() { "❚❚" } else { "►" }).size(14).center()).width(38).height(34).style(round_btn(n.is_playing(), false)).on_press(m(Msg::TogglePlay)),
+        tip(round_icon(if n.is_playing() { Icon::Pause } else { Icon::Play }, 14.0, 36.0, n.is_playing(), false).on_press(m(Msg::TogglePlay)), if n.is_playing() { "Pause" } else { "Play the composition" }),
         muted(format!("{} BPM", n.bpm)),
-        btn(if n.saved_flash.is_some() { "Saved ✓" } else { "Save / Share" }, Message::OpenModal(Modal::NotationLibrary)),
-        btn_maybe("↶", n.can_undo().then(|| m(Msg::Undo))),
-        btn_maybe("↷", n.can_redo().then(|| m(Msg::Redo))),
+        if n.saved_flash.is_some() {
+            button(icon_label(Icon::Check, "Saved", GREEN)).padding([8, 16]).style(ghost_btn).on_press(Message::OpenModal(Modal::NotationLibrary))
+        } else {
+            btn("Save / Share", Message::OpenModal(Modal::NotationLibrary))
+        },
+        tip(icon_btn(Icon::Undo, 15.0, n.can_undo().then(|| m(Msg::Undo))), "Undo (Ctrl+Z)"),
+        tip(icon_btn(Icon::Redo, 15.0, n.can_redo().then(|| m(Msg::Redo))), "Redo (Ctrl+Y)"),
         btn_maybe(if n.exporting_pdf { "PDF…" } else { "PDF" }, (!n.exporting_pdf).then(|| m(Msg::ExportPdf))),
-        btn("?", Message::OpenModal(Modal::NotationHelp)),
+        tip(icon_btn(Icon::Help, 16.0, Some(Message::OpenModal(Modal::NotationHelp))), "How notation works"),
     ]
     .spacing(8)
     .align_y(Alignment::Center);
@@ -113,7 +118,7 @@ fn workspace(app: &App) -> Element<'_, Message> {
         });
 
     let document = container(
-        column![title, grid(app), container(btn("+ Add Line", m(Msg::AddLine))).center_x(Length::Fill)]
+        column![title, grid(app), container(button(icon_label(Icon::Plus, "Add line", TEXT)).padding([8, 18]).style(ghost_btn).on_press(m(Msg::AddLine))).center_x(Length::Fill)]
             .spacing(18),
     )
     .padding(24)

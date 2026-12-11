@@ -5,6 +5,7 @@ mod carnatic;
 mod draw;
 mod games;
 mod home;
+pub mod icons;
 mod lehra;
 mod modals;
 mod notation;
@@ -15,6 +16,7 @@ use iced::{Alignment, Element, Length, Padding};
 
 use crate::app::{App, Message, Modal};
 use crate::ctx::{Page, ToastKind};
+use icons::*;
 use style::*;
 
 pub const PAGE_SCROLL: &str = "page-scroll";
@@ -39,6 +41,7 @@ pub fn view(app: &App) -> Element<'_, Message> {
     .width(Length::Fill);
     let scroll = scrollable(body)
         .id(PAGE_SCROLL)
+        .style(scroll_style)
         .on_scroll(|v| Message::Lehra(crate::lehra::Msg::Scrolled(v.absolute_offset().y)))
         .height(Length::Fill)
         .width(Length::Fill);
@@ -47,7 +50,7 @@ pub fn view(app: &App) -> Element<'_, Message> {
     if let Some(mini) = lehra::mini_player(app) {
         main = main.push(mini);
     }
-    let base = container(main).width(Length::Fill).height(Length::Fill).style(fill_style(BG, 0.0));
+    let base = container(main).width(Length::Fill).height(Length::Fill).style(page_style);
 
     let mut layers = stack![base];
     if !app.ctx.toasts.is_empty() {
@@ -63,7 +66,7 @@ fn header(app: &App) -> Element<'_, Message> {
     let page = app.ctx.page;
     let logo = button(
         row![
-            text("◎").size(26).color(GOLD),
+            container(icon(Icon::Mark, 26.0, GOLD)).center(42).style(medallion_style),
             column![text("Swaralaya").font(DISPLAY_BOLD).size(19).color(TEXT), text("Indian Classical Practice").font(BODY).size(10).color(SUB)].spacing(0),
         ]
         .spacing(10)
@@ -72,14 +75,29 @@ fn header(app: &App) -> Element<'_, Message> {
     .padding(4)
     .style(link_btn(false))
     .on_press(Message::Nav(Page::Home));
-    let nav = |label: &'static str, target: Page, also: Option<Page>| {
+    // each tab: its icon, its name, and a green dot while that tool is sounding
+    let nav = |glyph: Icon, label: &'static str, target: Page, also: Option<Page>, sounding: bool| {
         let active = page == target || also == Some(page);
-        button(text(label).font(MEDIUM).size(14)).padding([7, 14]).style(nav_btn(active)).on_press(Message::Nav(target))
+        let mut content = row![icon(glyph, 15.0, if active { GOLD_LIGHT } else { SUB }), text(label).font(if active { SEMI } else { MEDIUM }).size(14)]
+            .spacing(8)
+            .align_y(Alignment::Center);
+        if sounding {
+            content = content.push(dot(GREEN, 6.0));
+        }
+        button(content).padding([7, 16]).style(nav_btn(active)).on_press(Message::Nav(target))
     };
+    let carnatic_on = app.carnatic.shruti_playing() || app.carnatic.talam_running();
     let right = row![
-        button(text("Tuner").font(MEDIUM).size(13)).padding([7, 14]).style(ghost_btn).on_press(Message::OpenModal(Modal::Tuner)),
+        tip(
+            button(row![icon(Icon::Gauge, 15.0, TEXT), text("Tuner").font(MEDIUM).size(13)].spacing(7).align_y(Alignment::Center))
+                .padding([7, 14])
+                .style(ghost_btn)
+                .on_press(Message::OpenModal(Modal::Tuner)),
+            "Check your pitch with the microphone",
+        ),
         button(text("Progress").font(MEDIUM).size(13)).padding([7, 14]).style(if page == Page::Progress { primary_btn } else { ghost_btn }).on_press(Message::Nav(Page::Progress)),
-        button(text(if app.fullscreen { "⤡" } else { "⤢" }).size(15)).padding([5, 10]).style(ghost_btn).on_press(Message::ToggleFullscreen),
+        tip(icon_btn(Icon::Keyboard, 16.0, Some(Message::OpenModal(Modal::Shortcuts))), "Keyboard shortcuts (?)"),
+        tip(icon_btn(if app.fullscreen { Icon::Collapse } else { Icon::Expand }, 16.0, Some(Message::ToggleFullscreen)), if app.fullscreen { "Exit full screen" } else { "Full screen" }),
     ]
     .spacing(8)
     .align_y(Alignment::Center);
@@ -87,13 +105,17 @@ fn header(app: &App) -> Element<'_, Message> {
         row![
             logo,
             spacer(),
-            row![
-                nav("Lehra Player", Page::Lehra, Some(Page::Hindustani)),
-                nav("Carnatic", Page::Carnatic, None),
-                nav("Notation", Page::Notation, None),
-                nav("Games", Page::Games, None),
-            ]
-            .spacing(4),
+            container(
+                row![
+                    nav(Icon::Waveform, "Lehra Player", Page::Lehra, Some(Page::Hindustani), app.lehra.is_playing),
+                    nav(Icon::Drone, "Carnatic", Page::Carnatic, None, carnatic_on),
+                    nav(Icon::Pen, "Notation", Page::Notation, None, app.notation.is_playing()),
+                    nav(Icon::Target, "Games", Page::Games, None, false),
+                ]
+                .spacing(2),
+            )
+            .padding(4)
+            .style(nav_track_style),
             spacer(),
             right,
         ]
@@ -117,7 +139,8 @@ fn footer<'a>() -> Element<'a, Message> {
             ]
             .spacing(64),
             row![
-                muted("Swaralaya — free practice tools for Indian classical music."),
+                icon(Icon::Mark, 18.0, with_alpha(GOLD, 0.7)),
+                muted(concat!("Swaralaya ", env!("CARGO_PKG_VERSION"), " — free practice tools for Indian classical music.")),
                 spacer(),
                 button(text("About").font(BODY).size(12)).padding([2, 0]).style(link_btn(false)).on_press(Message::OpenModal(Modal::About)),
             ]
@@ -144,8 +167,12 @@ fn toasts(app: &App) -> Element<'_, Message> {
             ToastKind::Success => GREEN,
             ToastKind::Error => RED,
         };
-        let close = button(text("×").size(16)).padding([0, 6]).style(link_btn(false)).on_press(Message::DismissToast(t.id));
-        container(row![text(t.text.as_str()).font(BODY).size(13).color(TEXT).width(Length::Fill), close].spacing(10).align_y(Alignment::Center))
+        let close = icon_link(Icon::Close, 14.0, Message::DismissToast(t.id));
+        let mark = match t.kind {
+            ToastKind::Success => icon(Icon::Check, 16.0, color),
+            _ => dot(color, 8.0),
+        };
+        container(row![container(mark).center_x(16), text(t.text.as_str()).font(BODY).size(13).color(TEXT).width(Length::Fill), close].spacing(10).align_y(Alignment::Center))
             .padding([10, 14])
             .width(380)
             .style(toast_style(color))
@@ -162,9 +189,9 @@ fn toasts(app: &App) -> Element<'_, Message> {
 
 fn modal_layer(app: &App, m: Modal) -> Element<'_, Message> {
     let (title, body, wide): (&str, Element<'_, Message>, bool) = modals::content(app, m);
-    let close = button(text("×").size(22)).padding([0, 8]).style(link_btn(false)).on_press(Message::CloseModal);
+    let close = icon_link(Icon::Close, 18.0, Message::CloseModal);
     let card = container(
-        column![row![panel_title(title).size(16), spacer(), close].align_y(Alignment::Center), scrollable(body).height(Length::Shrink)]
+        column![row![panel_title(title).size(16), spacer(), close].align_y(Alignment::Center), scrollable(body).height(Length::Shrink).direction(side_bar()).style(scroll_style)]
             .spacing(16),
     )
     .padding(24)

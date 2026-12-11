@@ -3,6 +3,7 @@
 use iced::widget::{column, container, row, text};
 use iced::{Alignment, Element, Length};
 
+use super::icons::*;
 use super::style::*;
 use crate::app::{App, Message};
 use crate::carnatic::{kriya_label, kriya_short, Kind, Msg, JATIS, KATTAI, TALAS};
@@ -24,7 +25,7 @@ pub fn view(app: &App) -> Element<'_, Message> {
     let kattai = opts(KATTAI.iter().enumerate().map(|(i, (k, note, hz))| (i, format!("{k} kattai · {note} ({hz:.2} Hz)"))));
     let shruti = card(
         column![
-            row![panel_title("SHRUTI"), spacer(), muted(c.sa_label())].align_y(Alignment::Center),
+            row![panel_title("SHRUTI"), live(c.shruti_playing()), spacer(), muted(c.sa_label())].spacing(12).align_y(Alignment::Center),
             row![
                 field("Sa", select(kattai, &s.kattai.to_string(), |v| m(Msg::Kattai(v.parse().unwrap_or(2))))),
                 field("Fine", num_input(&c.fine_text, |v| m(Msg::FineInput(v)), m(Msg::FineSubmit), 80.0)),
@@ -65,10 +66,10 @@ pub fn view(app: &App) -> Element<'_, Message> {
     .spacing(14)
     .align_y(Alignment::Center);
     let tempo = row![
-        button_step("−", -1),
+        tip(button_step(Icon::Minus, -1), "Slower (↓)"),
         num_input(&c.bpm_text, |v| m(Msg::BpmInput(v)), m(Msg::BpmSubmit), 70.0),
         text("BPM").font(SEMI).size(13).color(SUB),
-        button_step("+", 1),
+        tip(button_step(Icon::Plus, 1), "Faster (↑)"),
     ]
     .spacing(10)
     .align_y(Alignment::Center);
@@ -120,10 +121,7 @@ pub fn view(app: &App) -> Element<'_, Message> {
         column![
             text(st.name.as_str()).font(DISPLAY).size(20).color(TEXT),
             text(now).font(DISPLAY_BOLD).size(30).color(match now_kind {
-                Some(k) if sam => {
-                    let _ = k;
-                    GOLD
-                }
+                Some(_) if sam => GOLD,
                 Some(k) => kind_color(k),
                 None => MUTED,
             }),
@@ -139,7 +137,7 @@ pub fn view(app: &App) -> Element<'_, Message> {
     .style(inset_style);
     let talam = card(
         column![
-            row![panel_title("TALAM"), spacer(), muted(format!("{} · {} aksharas", st.notation, st.beats.len()))].align_y(Alignment::Center),
+            row![panel_title("TALAM"), live(c.talam_running()), spacer(), muted(format!("{} · {} aksharas", st.notation, st.beats.len()))].spacing(12).align_y(Alignment::Center),
             fields.wrap(),
             fields2,
             tempo,
@@ -163,6 +161,12 @@ pub fn view(app: &App) -> Element<'_, Message> {
     .into()
 }
 
-fn button_step<'a>(label: &'a str, d: i32) -> Element<'a, Message> {
-    iced::widget::button(text(label).font(SEMI).size(18).color(GOLD).center()).width(34).height(34).style(round_btn(false, false)).on_press(m(Msg::BpmStep(d))).into()
+fn button_step<'a>(glyph: Icon, d: i32) -> Element<'a, Message> {
+    iced::widget::button(container(icon(glyph, 16.0, GOLD)).center(Length::Fill))
+        .padding(0)
+        .width(34)
+        .height(34)
+        .style(round_btn(false, false))
+        .on_press(m(Msg::BpmStep(d)))
+        .into()
 }

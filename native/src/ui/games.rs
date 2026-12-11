@@ -6,6 +6,7 @@ use iced::widget::{button, canvas, column, container, mouse_area, row, text, Spa
 use iced::{Alignment, Element, Length};
 
 use super::draw;
+use super::icons::*;
 use super::style::*;
 use crate::app::{App, Message};
 use crate::games::{multiplier, stage_unlocked, swar, Mark, Msg, Panel, SamScreen, BLACK, LIVES, SAM_STAGES, SWAR_LEVELS, WHITE};
@@ -27,11 +28,12 @@ pub fn view(app: &App) -> Element<'_, Message> {
 fn hub(app: &App) -> Element<'_, Message> {
     let p = &app.games.progress;
     let earned = p.earned_stars();
-    let game_card = |icon: &'static str, title: &'static str, body: &'static str, meta: String, msg: Message| -> Element<'_, Message> {
+    let game_card = |glyph: Icon, title: &'static str, body: &'static str, meta: String, msg: Message| -> Element<'_, Message> {
         button(
             row![
-                container(text(icon).size(24).color(GOLD)).padding([8, 12]).style(outline_style(ACTIVE, BORDER_GOLD, RADIUS_SM)),
-                column![text(title).font(DISPLAY).size(20).color(TEXT), sub(body), text(meta).font(SEMI).size(12).color(GOLD)].spacing(8),
+                container(icon(glyph, 24.0, GOLD_LIGHT)).center(50).style(medallion_style),
+                column![text(title).font(DISPLAY).size(20).color(TEXT), sub(body), text(meta).font(SEMI).size(12).color(GOLD)].spacing(8).width(Length::Fill),
+                container(icon(Icon::ChevronRight, 18.0, with_alpha(GOLD, 0.6))).center_y(50),
             ]
             .spacing(16),
         )
@@ -43,17 +45,17 @@ fn hub(app: &App) -> Element<'_, Message> {
     };
     row![
         game_card(
-            "♪",
+            Icon::Note,
             "Swar Pehchaan",
             "A drone holds Sa, a swar is sung — which one was it? Three lives, rising levels.",
             if p.swar_best > 0 { format!("Best score: {}", p.swar_best) } else { "No score yet".into() },
             m(Msg::Open(Panel::Swar))
         ),
         game_card(
-            "◷",
+            Icon::Clock,
             "Sam Pakdo",
             "The lehra plays — tap exactly on sam. Six stages, from Teentaal to drut.",
-            format!("★ {earned} / {} stars", SAM_STAGES.len() * 3),
+            format!("{earned} / {} stars", SAM_STAGES.len() * 3),
             m(Msg::Open(Panel::Sam))
         ),
     ]
@@ -62,7 +64,12 @@ fn hub(app: &App) -> Element<'_, Message> {
 }
 
 fn hud_item<'a>(label: &'a str, value: String, wide: bool) -> Element<'a, Message> {
-    container(column![muted(label), text(value).font(DISPLAY).size(20).color(GOLD)].spacing(2).align_x(Alignment::Center))
+    hud_box(label, text(value).font(DISPLAY).size(20).color(GOLD).into(), wide)
+}
+
+/// A HUD cell: a small label over its value.
+fn hud_box<'a>(label: &'a str, value: Element<'a, Message>, wide: bool) -> Element<'a, Message> {
+    container(column![muted(label), container(value).center_y(28)].spacing(2).align_x(Alignment::Center))
         .padding([8, 14])
         .width(if wide { Length::FillPortion(2) } else { Length::FillPortion(1) })
         .center_x(Length::Fill)
@@ -71,7 +78,7 @@ fn hud_item<'a>(label: &'a str, value: String, wide: bool) -> Element<'a, Messag
 }
 
 fn top<'a>(title: &'a str) -> Element<'a, Message> {
-    row![btn("← Games", m(Msg::Back)), panel_title(title).size(16)].spacing(16).align_y(Alignment::Center).into()
+    row![button(row![icon(Icon::ChevronLeft, 14.0, TEXT), text("Games").font(MEDIUM).size(13)].spacing(4).align_y(Alignment::Center)).padding([7, 14]).style(ghost_btn).on_press(m(Msg::Back)), panel_title(title).size(16)].spacing(16).align_y(Alignment::Center).into()
 }
 
 fn swar_view(app: &App) -> Element<'_, Message> {
@@ -95,12 +102,14 @@ fn swar_view(app: &App) -> Element<'_, Message> {
         Some(s) => (s.score, s.level, s.streak, s.lives),
         None => (0, g.pool_level, 0, LIVES),
     };
-    let hearts: String = (0..LIVES).map(|i| if i < lives { '♥' } else { '♡' }).collect();
+    let hearts = container(
+        row((0..LIVES).map(|i| if i < lives { icon(Icon::Heart, 18.0, RED) } else { icon(Icon::HeartOutline, 18.0, with_alpha(RED, 0.4)) })).spacing(4),
+    );
     let hud = row![
         hud_item("Score", score.to_string(), false),
         hud_item("Level", format!("{} · {}", level + 1, SWAR_LEVELS[level].name), true),
         hud_item("Streak", format!("×{}", multiplier(streak)), false),
-        hud_item("Lives", hearts, false),
+        hud_box("Lives", hearts.into(), false),
     ]
     .spacing(10);
     let orb_color = match g.orb_mark {
@@ -182,10 +191,6 @@ fn swar_view(app: &App) -> Element<'_, Message> {
     .into()
 }
 
-fn stars(n: u32) -> String {
-    (0..3).map(|i| if i < n { '★' } else { '☆' }).collect()
-}
-
 fn sam_view(app: &App) -> Element<'_, Message> {
     let g = &app.games;
     match g.sam_screen {
@@ -200,7 +205,7 @@ fn sam_view(app: &App) -> Element<'_, Message> {
                         text(format!("{}", i + 1)).font(DISPLAY_BOLD).size(20).color(if open { GOLD } else { FAINT }).width(30),
                         column![text(st.title).font(SEMI).size(15).color(if open { TEXT } else { MUTED }), sub(st.sub)].spacing(2).width(Length::Fill),
                         column![
-                            text(if open { stars(got) } else { "🔒".into() }).size(16).color(GOLD),
+                            if open { stars(got, 16.0) } else { icon(Icon::Lock, 16.0, MUTED) },
                             muted(if best > 0 { format!("Best {best}") } else { String::new() })
                         ]
                         .align_x(Alignment::End),
@@ -288,7 +293,7 @@ fn sam_view(app: &App) -> Element<'_, Message> {
                     top("Sam Pakdo"),
                     container(
                         column![
-                            text(stars(r.stars)).size(40).color(GOLD),
+                            stars(r.stars, 40.0),
                             text(r.score.to_string()).font(DISPLAY_BOLD).size(48).color(GOLD),
                             text(r.best.as_str()).font(SEMI).size(14).color(if r.new_best { GREEN } else { SUB }),
                             sub(r.stats.as_str()),

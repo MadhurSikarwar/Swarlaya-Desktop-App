@@ -2,7 +2,7 @@
 
 use iced::border::Radius;
 use iced::font::Weight;
-use iced::widget::{button, column, container, pick_list, row, slider, text, text_input, toggler, Space};
+use iced::widget::{button, column, container, overlay::menu, pick_list, row, scrollable, slider, text, text_input, toggler, tooltip, Space};
 use iced::{Alignment, Background, Border, Color, Element, Font, Length, Shadow, Theme, Vector};
 
 use crate::app::Message;
@@ -26,8 +26,9 @@ pub const ACTIVE: Color = rgba(245, 166, 35, 0.14);
 pub const BORDER: Color = rgba(255, 255, 255, 0.07);
 pub const BORDER_GOLD: Color = rgba(245, 166, 35, 0.32);
 pub const TEXT: Color = rgb(0xed, 0xe0, 0xcc);
-pub const SUB: Color = rgb(0x86, 0x77, 0x5f);
-pub const MUTED: Color = rgb(0x6b, 0x5d, 0x4b);
+// Secondary text a shade lighter than before, so it reads on the dark cards.
+pub const SUB: Color = rgb(0x9c, 0x8b, 0x70);
+pub const MUTED: Color = rgb(0x7c, 0x6c, 0x57);
 pub const FAINT: Color = rgb(0x3a, 0x30, 0x28);
 pub const GREEN: Color = rgb(0x5c, 0xc2, 0x7a);
 pub const RED: Color = rgb(0xe0, 0x5a, 0x4a);
@@ -57,37 +58,70 @@ pub fn with_alpha(c: Color, a: f32) -> Color {
     Color { a, ..c }
 }
 
+/// A top-to-bottom gradient: surfaces are lit from above.
+pub fn vgrad(top: Color, bottom: Color) -> Background {
+    iced::gradient::Linear::new(iced::Degrees(180.0)).add_stop(0.0, top).add_stop(1.0, bottom).into()
+}
+
+/// The soft shadow that lifts a panel off the page.
+const LIFT: Shadow = Shadow { color: rgba(0, 0, 0, 0.45), offset: Vector::new(0.0, 6.0), blur_radius: 18.0 };
+
 // ── Containers ──────────────────────────────────────────────────────
 
+/// The page behind everything: a warm glow under the header fading to black.
+pub fn page_style(_: &Theme) -> container::Style {
+    container::Style { background: Some(vgrad(rgb(0x17, 0x12, 0x0b), BG)), ..Default::default() }
+}
+
 pub fn card_style(_: &Theme) -> container::Style {
-    container::Style { background: Some(Background::Color(CARD)), border: border(BORDER, 1.0, RADIUS), ..Default::default() }
+    container::Style {
+        background: Some(vgrad(rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.02))),
+        border: border(BORDER, 1.0, RADIUS),
+        shadow: LIFT,
+        ..Default::default()
+    }
 }
 
 pub fn card_gold_style(_: &Theme) -> container::Style {
     container::Style {
-        background: Some(Background::Color(rgba(245, 166, 35, 0.05))),
+        background: Some(vgrad(rgba(245, 166, 35, 0.11), rgba(245, 166, 35, 0.03))),
         border: border(BORDER_GOLD, 1.0, RADIUS),
-        shadow: Shadow { color: rgba(245, 166, 35, 0.10), offset: Vector::ZERO, blur_radius: 40.0 },
+        shadow: Shadow { color: rgba(245, 166, 35, 0.13), offset: Vector::new(0.0, 4.0), blur_radius: 36.0 },
         ..Default::default()
     }
 }
 
 pub fn inset_style(_: &Theme) -> container::Style {
-    container::Style { background: Some(Background::Color(rgba(0, 0, 0, 0.25))), border: border(BORDER, 1.0, RADIUS_SM), ..Default::default() }
+    container::Style { background: Some(vgrad(rgba(0, 0, 0, 0.38), rgba(0, 0, 0, 0.22))), border: border(BORDER, 1.0, RADIUS_SM), ..Default::default() }
 }
 
 pub fn header_style(_: &Theme) -> container::Style {
     container::Style {
-        background: Some(Background::Color(rgba(9, 8, 6, 0.96))),
+        background: Some(vgrad(rgba(26, 21, 14, 0.98), rgba(12, 10, 7, 0.97))),
         border: Border { color: BORDER, width: 0.0, radius: Radius::from(0.0) },
-        shadow: Shadow { color: rgba(0, 0, 0, 0.5), offset: Vector::new(0.0, 1.0), blur_radius: 12.0 },
+        shadow: Shadow { color: rgba(0, 0, 0, 0.6), offset: Vector::new(0.0, 2.0), blur_radius: 16.0 },
+        ..Default::default()
+    }
+}
+
+/// The track the header's page tabs sit in.
+pub fn nav_track_style(_: &Theme) -> container::Style {
+    container::Style { background: Some(Background::Color(rgba(0, 0, 0, 0.35))), border: border(BORDER, 1.0, 999.0), ..Default::default() }
+}
+
+/// The gold medallion behind a tool's icon.
+pub fn medallion_style(_: &Theme) -> container::Style {
+    container::Style {
+        background: Some(vgrad(rgba(255, 209, 102, 0.26), rgba(245, 166, 35, 0.08))),
+        border: border(BORDER_GOLD, 1.0, 999.0),
+        shadow: Shadow { color: rgba(245, 166, 35, 0.18), offset: Vector::ZERO, blur_radius: 14.0 },
         ..Default::default()
     }
 }
 
 pub fn modal_style(_: &Theme) -> container::Style {
     container::Style {
-        background: Some(Background::Color(BG_RAISED)),
+        background: Some(vgrad(rgb(0x1d, 0x18, 0x11), rgb(0x12, 0x0f, 0x0b))),
         border: border(BORDER_GOLD, 1.0, RADIUS),
         shadow: Shadow { color: rgba(0, 0, 0, 0.7), offset: Vector::new(0.0, 12.0), blur_radius: 48.0 },
         text_color: Some(TEXT),
@@ -104,7 +138,7 @@ pub fn tag_style(_: &Theme) -> container::Style {
 }
 
 pub fn tag_gold_style(_: &Theme) -> container::Style {
-    container::Style { background: Some(Background::Color(ACTIVE)), border: border(BORDER_GOLD, 1.0, 999.0), text_color: Some(GOLD), ..Default::default() }
+    container::Style { background: Some(vgrad(rgba(245, 166, 35, 0.22), rgba(245, 166, 35, 0.10))), border: border(BORDER_GOLD, 1.0, 999.0), text_color: Some(GOLD), ..Default::default() }
 }
 
 pub fn toast_style(color: Color) -> impl Fn(&Theme) -> container::Style {
@@ -129,24 +163,25 @@ pub fn outline_style(bg: Color, line: Color, radius: f32) -> impl Fn(&Theme) -> 
 
 /// The gold call to action (.cta-primary, .btn-tap).
 pub fn primary_btn(_: &Theme, status: button::Status) -> button::Style {
-    let bg = match status {
-        button::Status::Hovered => GOLD_LIGHT,
-        button::Status::Pressed => GOLD_DARK,
-        button::Status::Disabled => with_alpha(GOLD, 0.35),
-        button::Status::Active => GOLD,
+    let glow = |a: f32| Shadow { color: rgba(245, 166, 35, a), offset: Vector::new(0.0, 3.0), blur_radius: 14.0 };
+    let (bg, shadow) = match status {
+        button::Status::Hovered => (vgrad(rgb(0xff, 0xdc, 0x85), GOLD_LIGHT), glow(0.40)),
+        button::Status::Pressed => (Background::Color(GOLD_DARK), Shadow::default()),
+        button::Status::Disabled => (Background::Color(with_alpha(GOLD, 0.35)), Shadow::default()),
+        button::Status::Active => (vgrad(GOLD_LIGHT, GOLD), glow(0.25)),
     };
-    button::Style { background: Some(Background::Color(bg)), text_color: BG, border: border(Color::TRANSPARENT, 0.0, 999.0), shadow: Shadow::default(), snap: true }
+    button::Style { background: Some(bg), text_color: BG, border: border(Color::TRANSPARENT, 0.0, 999.0), shadow, snap: true }
 }
 
 /// The quiet button (.header-icon-btn, .cta-secondary).
 pub fn ghost_btn(_: &Theme, status: button::Status) -> button::Style {
     let (bg, line, fg) = match status {
-        button::Status::Hovered => (HOVER, BORDER_GOLD, TEXT),
-        button::Status::Pressed => (ACTIVE, BORDER_GOLD, GOLD),
-        button::Status::Disabled => (CARD, BORDER, MUTED),
-        button::Status::Active => (CARD, BORDER, TEXT),
+        button::Status::Hovered => (vgrad(rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.05)), BORDER_GOLD, GOLD_LIGHT),
+        button::Status::Pressed => (Background::Color(ACTIVE), BORDER_GOLD, GOLD),
+        button::Status::Disabled => (Background::Color(CARD), BORDER, MUTED),
+        button::Status::Active => (vgrad(rgba(255, 255, 255, 0.065), rgba(255, 255, 255, 0.025)), BORDER, TEXT),
     };
-    button::Style { background: Some(Background::Color(bg)), text_color: fg, border: border(line, 1.0, 999.0), shadow: Shadow::default(), snap: true }
+    button::Style { background: Some(bg), text_color: fg, border: border(line, 1.0, 999.0), shadow: Shadow::default(), snap: true }
 }
 
 pub fn danger_btn(_: &Theme, status: button::Status) -> button::Style {
@@ -176,15 +211,15 @@ pub fn link_btn(active: bool) -> impl Fn(&Theme, button::Status) -> button::Styl
 /// A navigation tab in the header.
 pub fn nav_btn(active: bool) -> impl Fn(&Theme, button::Status) -> button::Style {
     move |_, status| {
-        let (bg, fg) = if active {
-            (ACTIVE, GOLD)
+        let (bg, line, fg) = if active {
+            (vgrad(rgba(245, 166, 35, 0.26), rgba(245, 166, 35, 0.12)), BORDER_GOLD, GOLD_LIGHT)
         } else {
             match status {
-                button::Status::Hovered | button::Status::Pressed => (HOVER, TEXT),
-                _ => (Color::TRANSPARENT, SUB),
+                button::Status::Hovered | button::Status::Pressed => (Background::Color(HOVER), Color::TRANSPARENT, TEXT),
+                _ => (Background::Color(Color::TRANSPARENT), Color::TRANSPARENT, SUB),
             }
         };
-        button::Style { background: Some(Background::Color(bg)), text_color: fg, border: border(Color::TRANSPARENT, 0.0, 999.0), shadow: Shadow::default(), snap: true }
+        button::Style { background: Some(bg), text_color: fg, border: border(line, 1.0, 999.0), shadow: Shadow::default(), snap: true }
     }
 }
 
@@ -192,25 +227,29 @@ pub fn nav_btn(active: bool) -> impl Fn(&Theme, button::Status) -> button::Style
 pub fn choice_btn(selected: bool) -> impl Fn(&Theme, button::Status) -> button::Style {
     move |_, status| {
         let (bg, line, fg) = if selected {
-            (ACTIVE, BORDER_GOLD, GOLD)
+            (vgrad(rgba(245, 166, 35, 0.24), rgba(245, 166, 35, 0.10)), BORDER_GOLD, GOLD_LIGHT)
         } else {
             match status {
-                button::Status::Hovered | button::Status::Pressed => (HOVER, BORDER, TEXT),
-                button::Status::Disabled => (Color::TRANSPARENT, BORDER, MUTED),
-                button::Status::Active => (Color::TRANSPARENT, BORDER, TEXT),
+                button::Status::Hovered | button::Status::Pressed => (Background::Color(HOVER), rgba(245, 166, 35, 0.22), TEXT),
+                button::Status::Disabled => (Background::Color(Color::TRANSPARENT), BORDER, MUTED),
+                button::Status::Active => (Background::Color(rgba(255, 255, 255, 0.02)), BORDER, TEXT),
             }
         };
-        button::Style { background: Some(Background::Color(bg)), text_color: fg, border: border(line, 1.0, RADIUS_SM), shadow: Shadow::default(), snap: true }
+        button::Style { background: Some(bg), text_color: fg, border: border(line, 1.0, RADIUS_SM), shadow: Shadow::default(), snap: true }
     }
 }
 
-/// A whole card that opens something (.dashboard-card).
+/// A whole card that opens something (.dashboard-card): it warms and glows under the pointer.
 pub fn card_btn(_: &Theme, status: button::Status) -> button::Style {
-    let (bg, line) = match status {
-        button::Status::Hovered | button::Status::Pressed => (HOVER, BORDER_GOLD),
-        _ => (CARD, BORDER),
+    let (bg, line, shadow) = match status {
+        button::Status::Hovered | button::Status::Pressed => (
+            vgrad(rgba(245, 166, 35, 0.10), rgba(255, 255, 255, 0.03)),
+            BORDER_GOLD,
+            Shadow { color: rgba(245, 166, 35, 0.16), offset: Vector::new(0.0, 6.0), blur_radius: 28.0 },
+        ),
+        _ => (vgrad(rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.02)), BORDER, LIFT),
     };
-    button::Style { background: Some(Background::Color(bg)), text_color: TEXT, border: border(line, 1.0, RADIUS), shadow: Shadow::default(), snap: true }
+    button::Style { background: Some(bg), text_color: TEXT, border: border(line, 1.0, RADIUS), shadow, snap: true }
 }
 
 /// The round transport buttons.
@@ -218,14 +257,20 @@ pub fn round_btn(lit: bool, big: bool) -> impl Fn(&Theme, button::Status) -> but
     move |_, status| {
         let hovered = matches!(status, button::Status::Hovered | button::Status::Pressed);
         let (bg, line, fg) = if big {
-            (if hovered { GOLD_LIGHT } else { GOLD }, Color::TRANSPARENT, BG)
+            (if hovered { vgrad(rgb(0xff, 0xdc, 0x85), GOLD_LIGHT) } else { vgrad(GOLD_LIGHT, GOLD_DARK) }, rgba(255, 225, 150, 0.55), BG)
         } else if lit {
-            (ACTIVE, BORDER_GOLD, GOLD)
+            (vgrad(rgba(245, 166, 35, 0.26), rgba(245, 166, 35, 0.10)), BORDER_GOLD, GOLD)
+        } else if hovered {
+            (vgrad(rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.05)), BORDER_GOLD, GOLD_LIGHT)
         } else {
-            (if hovered { HOVER } else { CARD }, BORDER, TEXT)
+            (vgrad(rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.025)), BORDER, TEXT)
         };
-        let shadow = if big { Shadow { color: rgba(245, 166, 35, 0.35), offset: Vector::ZERO, blur_radius: 24.0 } } else { Shadow::default() };
-        button::Style { background: Some(Background::Color(bg)), text_color: fg, border: border(line, 1.0, 999.0), shadow, snap: true }
+        let shadow = if big {
+            Shadow { color: rgba(245, 166, 35, if hovered { 0.50 } else { 0.38 }), offset: Vector::new(0.0, 4.0), blur_radius: 28.0 }
+        } else {
+            Shadow { color: rgba(0, 0, 0, 0.4), offset: Vector::new(0.0, 3.0), blur_radius: 10.0 }
+        };
+        button::Style { background: Some(bg), text_color: fg, border: border(line, 1.0, 999.0), shadow, snap: true }
     }
 }
 
@@ -267,11 +312,75 @@ pub fn pick_style(_: &Theme, status: pick_list::Status) -> pick_list::Style {
     pick_list::Style { text_color: TEXT, placeholder_color: MUTED, handle_color: GOLD, background: Background::Color(rgba(0, 0, 0, 0.3)), border: border(line, 1.0, RADIUS_SM) }
 }
 
+/// The open drop-down: raised, gold-edged, the hovered option in gold.
+pub fn menu_style(_: &Theme) -> menu::Style {
+    menu::Style {
+        background: vgrad(rgb(0x1d, 0x18, 0x11), rgb(0x14, 0x11, 0x0c)),
+        border: border(BORDER_GOLD, 1.0, RADIUS_SM),
+        text_color: TEXT,
+        selected_text_color: BG,
+        selected_background: vgrad(GOLD_LIGHT, GOLD),
+        shadow: Shadow { color: rgba(0, 0, 0, 0.6), offset: Vector::new(0.0, 8.0), blur_radius: 24.0 },
+    }
+}
+
+/// A slim scrollbar in its own lane beside the content, so it never covers text.
+pub fn side_bar() -> scrollable::Direction {
+    scrollable::Direction::Vertical(scrollable::Scrollbar::new().width(5).scroller_width(5).spacing(12))
+}
+
+/// Slim scrollbars: a faint track and a gold thumb that brightens under the pointer.
+pub fn scroll_style(_: &Theme, status: scrollable::Status) -> scrollable::Style {
+    let hot = matches!(
+        status,
+        scrollable::Status::Hovered { is_vertical_scrollbar_hovered: true, .. } | scrollable::Status::Dragged { is_vertical_scrollbar_dragged: true, .. }
+    );
+    let rail = scrollable::Rail {
+        background: Some(Background::Color(rgba(255, 255, 255, 0.025))),
+        border: border(Color::TRANSPARENT, 0.0, 999.0),
+        scroller: scrollable::Scroller { background: Background::Color(if hot { GOLD } else { rgba(245, 166, 35, 0.38) }), border: border(Color::TRANSPARENT, 0.0, 999.0) },
+    };
+    scrollable::Style {
+        container: container::Style::default(),
+        vertical_rail: rail,
+        horizontal_rail: rail,
+        gap: None,
+        auto_scroll: scrollable::AutoScroll { background: Background::Color(BG_RAISED), border: border(BORDER_GOLD, 1.0, 999.0), shadow: Shadow::default(), icon: GOLD },
+    }
+}
+
+pub fn tooltip_style(_: &Theme) -> container::Style {
+    container::Style {
+        background: Some(vgrad(rgb(0x22, 0x1c, 0x13), rgb(0x16, 0x13, 0x0e))),
+        border: border(BORDER_GOLD, 1.0, 8.0),
+        shadow: Shadow { color: rgba(0, 0, 0, 0.55), offset: Vector::new(0.0, 4.0), blur_radius: 14.0 },
+        text_color: Some(TEXT),
+        ..Default::default()
+    }
+}
+
+/// A short label that appears under a control when the pointer rests on it.
+pub fn tip<'a>(content: impl Into<Element<'a, Message>>, label: impl text::IntoFragment<'a>) -> Element<'a, Message> {
+    tooltip(content, container(text(label).font(MEDIUM).size(12)).padding([5, 10]).style(tooltip_style), tooltip::Position::Bottom)
+        .gap(6)
+        .snap_within_viewport(true)
+        .into()
+}
+
+/// A green "Playing" marker beside a panel's title while it sounds.
+pub fn live<'a>(on: bool) -> Element<'a, Message> {
+    if on {
+        row![container(Space::new()).width(7).height(7).style(fill_style(GREEN, 999.0)), text("Playing").font(SEMI).size(11).color(GREEN)].spacing(6).align_y(Alignment::Center).into()
+    } else {
+        Space::new().width(0).into()
+    }
+}
+
 pub fn slider_style(_: &Theme, status: slider::Status) -> slider::Style {
     let handle = if matches!(status, slider::Status::Hovered | slider::Status::Dragged) { GOLD_LIGHT } else { GOLD };
     slider::Style {
-        rail: slider::Rail { backgrounds: (Background::Color(GOLD), Background::Color(rgba(255, 255, 255, 0.1))), width: 4.0, border: border(Color::TRANSPARENT, 0.0, 2.0) },
-        handle: slider::Handle { shape: slider::HandleShape::Circle { radius: 7.0 }, background: Background::Color(handle), border_width: 2.0, border_color: BG },
+        rail: slider::Rail { backgrounds: (Background::Color(GOLD), Background::Color(rgba(255, 255, 255, 0.1))), width: 5.0, border: border(Color::TRANSPARENT, 0.0, 2.5) },
+        handle: slider::Handle { shape: slider::HandleShape::Circle { radius: 8.0 }, background: Background::Color(handle), border_width: 2.5, border_color: BG },
     }
 }
 
@@ -312,10 +421,10 @@ pub fn panel_title<'a>(s: impl text::IntoFragment<'a>) -> text::Text<'a> {
 /// A hero title with its last words in gold.
 pub fn hero<'a>(plain: &'a str, gold: &'a str, subtitle: &'a str) -> Element<'a, Message> {
     column![
-        row![text(plain).font(DISPLAY_BOLD).size(38).color(TEXT), text(gold).font(DISPLAY_BOLD).size(38).color(GOLD)].spacing(12).wrap(),
-        text(subtitle).font(BODY).size(16).color(SUB),
+        row![text(plain).font(DISPLAY_BOLD).size(42).color(TEXT), text(gold).font(DISPLAY_BOLD).size(42).color(GOLD)].spacing(14).wrap(),
+        text(subtitle).font(BODY).size(17).line_height(1.5).color(SUB),
     ]
-    .spacing(12)
+    .spacing(14)
     .max_width(820)
     .into()
 }
@@ -359,12 +468,12 @@ pub fn opts<V: ToString, L: ToString>(items: impl IntoIterator<Item = (V, L)>) -
 
 pub fn select<'a>(options: Vec<Opt>, value: &str, on: impl Fn(String) -> Message + 'a) -> Element<'a, Message> {
     let selected = options.iter().find(|o| o.value == value).cloned();
-    pick_list(options, selected, move |o: Opt| on(o.value)).font(BODY).text_size(13).padding([6, 10]).style(pick_style).into()
+    pick_list(options, selected, move |o: Opt| on(o.value)).font(BODY).text_size(13).padding([6, 10]).style(pick_style).menu_style(menu_style).into()
 }
 
 pub fn select_placeholder<'a>(options: Vec<Opt>, value: &str, placeholder: &'a str, on: impl Fn(String) -> Message + 'a) -> Element<'a, Message> {
     let selected = options.iter().find(|o| o.value == value).cloned();
-    pick_list(options, selected, move |o: Opt| on(o.value)).placeholder(placeholder).font(BODY).text_size(13).padding([6, 10]).style(pick_style).into()
+    pick_list(options, selected, move |o: Opt| on(o.value)).placeholder(placeholder).font(BODY).text_size(13).padding([6, 10]).style(pick_style).menu_style(menu_style).into()
 }
 
 pub fn input<'a>(placeholder: &str, value: &str, on: impl Fn(String) -> Message + 'a) -> text_input::TextInput<'a, Message> {
@@ -375,14 +484,18 @@ pub fn num_input<'a>(value: &str, on: impl Fn(String) -> Message + 'a, submit: M
     text_input("", value).on_input(on).on_submit(submit).font(SEMI).size(14).padding([6, 8]).width(width).align_x(Alignment::Center).style(input_style).into()
 }
 
+/// The width of a level's name, and the gap after it (rows that line up with the sliders use these).
+pub const LEVEL_LABEL: f32 = 84.0;
+pub const LEVEL_GAP: f32 = 12.0;
+
 /// A labelled volume-style slider with its value after it.
 pub fn level<'a>(name: &'a str, value: i32, range: std::ops::RangeInclusive<i32>, shown: String, on: impl Fn(i32) -> Message + 'a) -> Element<'a, Message> {
     row![
-        text(name).font(MEDIUM).size(13).color(SUB).width(84),
+        text(name).font(MEDIUM).size(13).color(SUB).width(LEVEL_LABEL),
         slider(range, value, on).style(slider_style).width(Length::Fill),
-        text(shown).font(SEMI).size(12).color(GOLD).width(46).align_x(Alignment::End),
+        text(shown).font(SEMI).size(12).color(GOLD).width(44).align_x(Alignment::End),
     ]
-    .spacing(10)
+    .spacing(LEVEL_GAP)
     .align_y(Alignment::Center)
     .into()
 }
@@ -423,7 +536,7 @@ pub fn field<'a>(label: &'a str, control: impl Into<Element<'a, Message>>) -> El
 pub fn tool_box<'a>(title: &'a str, subtitle: &'a str, open: bool, toggle: Message, body: impl Into<Element<'a, Message>>) -> Element<'a, Message> {
     let head = button(
         row![
-            text(if open { "▾" } else { "▸" }).size(13).color(GOLD),
+            super::icons::icon(if open { super::icons::Icon::ChevronDown } else { super::icons::Icon::ChevronRight }, 14.0, GOLD),
             text(title).font(SEMI).size(14).color(TEXT),
             text(subtitle).font(BODY).size(12).color(MUTED),
         ]

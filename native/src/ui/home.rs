@@ -3,21 +3,23 @@
 use iced::widget::{button, column, container, row, text};
 use iced::{Alignment, Element, Length};
 
+use super::icons::*;
 use super::style::*;
 use crate::app::{App, Message, Modal};
 use crate::ctx::Page;
 use crate::games::SAM_STAGES;
 use crate::riyaz;
 
-fn tool_card<'a>(icon: &'a str, title: &'a str, body: &'a str, meta: Option<String>, msg: Message) -> Element<'a, Message> {
+fn tool_card<'a>(glyph: Icon, title: &'a str, body: &'a str, meta: Option<String>, msg: Message) -> Element<'a, Message> {
     let mut c = column![text(title).font(DISPLAY).size(18).color(TEXT), text(body).font(BODY).size(14).color(SUB)].spacing(8);
     if let Some(m) = meta {
-        c = c.push(text(m).font(SEMI).size(12).color(GOLD));
+        c = c.push(row![dot(GREEN, 7.0), text(m).font(SEMI).size(12).color(GREEN)].spacing(7).align_y(Alignment::Center));
     }
     button(
         row![
-            container(text(icon).size(22).color(GOLD)).padding([8, 12]).style(outline_style(ACTIVE, BORDER_GOLD, RADIUS_SM)),
-            c.width(Length::Fill)
+            container(icon(glyph, 24.0, GOLD_LIGHT)).center(48).style(medallion_style),
+            c.width(Length::Fill),
+            container(icon(Icon::ChevronRight, 18.0, with_alpha(GOLD, 0.6))).center_y(48),
         ]
         .spacing(16)
         .align_y(Alignment::Start),
@@ -61,7 +63,11 @@ pub fn home(app: &App) -> Element<'_, Message> {
             "Practice Tools",
             "Lehra player, tanpura drone, Carnatic shruti box, talam keeper, notation editor and ear-training games — everything you need for your daily riyaz, free and offline on your computer."
         ),
-        row![cta("Start a lehra", Some(Message::Nav(Page::Lehra))), btn("Tune up", Message::OpenModal(Modal::Tuner)).padding([9, 20])].spacing(12),
+        row![
+            cta("Start a lehra", Some(Message::Nav(Page::Lehra))),
+            button(icon_label(Icon::Gauge, "Tune up", TEXT)).padding([9, 20]).style(ghost_btn).on_press(Message::OpenModal(Modal::Tuner)),
+        ]
+        .spacing(12),
     ]
     .spacing(22);
 
@@ -102,21 +108,29 @@ pub fn home(app: &App) -> Element<'_, Message> {
         );
     }
 
+    // what is sounding right now, shown on its card
+    let lehra_live = app.lehra.is_playing.then(|| format!("Playing{}", app.lehra.raag.as_deref().map(|r| format!(" · {r}")).unwrap_or_default()));
+    let carnatic_live = match (app.carnatic.shruti_playing(), app.carnatic.talam_running()) {
+        (true, true) => Some("Shruti and talam on".to_string()),
+        (true, false) => Some("Shruti on".to_string()),
+        (false, true) => Some("Talam running".to_string()),
+        _ => None,
+    };
     page = page.push(group(
         "Daily riyaz",
         "Accompaniment, drone, tuning and ear training",
         vec![
-            tool_card("♫", "Lehra Player", "Sarangi, harmonium, sitar or esraj for tabla and Kathak riyaz, in any taal, tempo and Sa.", None, Message::Nav(Page::Lehra)),
-            tool_card("◍", "Carnatic Shruti & Talam", "Tanpura or reed shruti box at any kattai, and a talam keeper for all 35 suladi talas.", None, Message::Nav(Page::Carnatic)),
-            tool_card("♪", "Swar Tuner", "Sing or play: see your swar and how many cents sharp or flat, against your Sa.", None, Message::OpenModal(Modal::Tuner)),
-            tool_card("◆", "Riyaz Games", "Swar Pehchaan trains your ear; Sam Pakdo trains your laya, judged to the millisecond.", None, Message::Nav(Page::Games)),
+            tool_card(Icon::Waveform, "Lehra Player", "Sarangi, harmonium, sitar or esraj for tabla and Kathak riyaz, in any taal, tempo and Sa.", lehra_live, Message::Nav(Page::Lehra)),
+            tool_card(Icon::Drone, "Carnatic Shruti & Talam", "Tanpura or reed shruti box at any kattai, and a talam keeper for all 35 suladi talas.", carnatic_live, Message::Nav(Page::Carnatic)),
+            tool_card(Icon::Gauge, "Swar Tuner", "Sing or play: see your swar and how many cents sharp or flat, against your Sa.", None, Message::OpenModal(Modal::Tuner)),
+            tool_card(Icon::Target, "Riyaz Games", "Swar Pehchaan trains your ear; Sam Pakdo trains your laya, judged to the millisecond.", None, Message::Nav(Page::Games)),
         ],
     ));
     page = page.push(group(
         "Compose",
         "Write your compositions down, hear them, share them",
         vec![tool_card(
-            "✎",
+            Icon::Pen,
             "Notation Editor",
             "Bhatkhande or Paluskar notation for tabla and vocal compositions; hear it, share it, print it.",
             None,
@@ -143,7 +157,9 @@ pub fn home(app: &App) -> Element<'_, Message> {
     ];
     page = page.push(card(
         column![text("Everything for your daily riyaz").font(DISPLAY).size(18).color(TEXT)]
-            .extend(features.into_iter().map(|(a, b)| row![text(a).font(SEMI).size(14).color(GOLD).width(220), sub(b).width(Length::Fill)].spacing(14).into()))
+            .extend(features.into_iter().map(|(a, b)| {
+                row![container(icon(Icon::Check, 15.0, GOLD)).padding([2, 0]), text(a).font(SEMI).size(14).color(GOLD).width(220), sub(b).width(Length::Fill)].spacing(12).into()
+            }))
             .spacing(12),
     ));
     page.into()
@@ -158,14 +174,14 @@ pub fn hindustani<'a>() -> Element<'a, Message> {
         ),
         grid(vec![
             tool_card(
-                "♫",
+                Icon::Waveform,
                 "Lehra Player",
                 "Lehra for tabla riyaz in Teentaal, Jhaptaal, Ektaal and more — sarangi, harmonium, sitar and esraj at any tempo and Sa.",
                 None,
                 Message::Nav(Page::Lehra)
             ),
             tool_card(
-                "✎",
+                Icon::Pen,
                 "Notation Editor",
                 "Write tabla compositions, bandish and vocal notation in Bhatkhande or Paluskar style, play them back and export as PDF.",
                 None,

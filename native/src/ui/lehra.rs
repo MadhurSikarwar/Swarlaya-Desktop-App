@@ -4,6 +4,7 @@ use iced::widget::{button, canvas, column, container, mouse_area, row, scrollabl
 use iced::{Alignment, Element, Length};
 
 use super::draw;
+use super::icons::*;
 use super::style::*;
 use crate::app::{App, Message, Modal};
 use crate::catalogue::{self, Role};
@@ -43,7 +44,7 @@ fn now_playing(app: &App) -> Element<'_, Message> {
         canvas(draw::Mandala { t, playing: l.is_playing }).width(150).height(150),
         row![
             canvas(draw::Wave { t, playing: l.is_playing }).width(Length::Fill).height(40),
-            button(text(if app.fullscreen { "⤡" } else { "⤢" }).size(14)).padding([4, 8]).style(ghost_btn).on_press(Message::ToggleFullscreen),
+            tip(icon_btn(if app.fullscreen { Icon::Collapse } else { Icon::Expand }, 14.0, Some(Message::ToggleFullscreen)).padding([5, 8]), if app.fullscreen { "Exit full screen" } else { "Full screen" }),
         ]
         .spacing(8)
         .align_y(Alignment::Center)
@@ -68,7 +69,7 @@ fn now_playing(app: &App) -> Element<'_, Message> {
     if let Some(key) = l.current_key() {
         let fav = finder::load(&app.ctx.store, finder::FAVOURITES_KEY).contains(&key);
         label_row = label_row.push(
-            button(text(if fav { "★" } else { "☆" }).size(16).color(GOLD)).padding([0, 4]).style(link_btn(fav)).on_press(m(Msg::ToggleFavourite)),
+            button(icon(if fav { Icon::Star } else { Icon::StarOutline }, 18.0, GOLD)).padding([0, 4]).style(link_btn(fav)).on_press(m(Msg::ToggleFavourite)),
         );
     }
     let details = match (&l.instrument, &l.taal) {
@@ -165,7 +166,7 @@ fn finder_view(app: &App) -> Element<'_, Message> {
     let chips = finder::chips(&app.ctx.store);
     if !chips.is_empty() {
         let row_ = row(chips.into_iter().take(10).map(|(e, fav)| {
-            button(text(format!("{}{} · {}", if fav { "★ " } else { "" }, e.raag, e.taal_short)).font(MEDIUM).size(12))
+            button(chip_label(&e.raag, &e.taal_short, fav))
                 .padding([5, 12])
                 .style(choice_btn(l.current_key().as_deref() == Some(e.key.as_str())))
                 .on_press(m(Msg::Chip(e.key.clone())))
@@ -178,11 +179,21 @@ fn finder_view(app: &App) -> Element<'_, Message> {
     col.into()
 }
 
+/// A recent or favourite lehra's chip: a star first when it is a favourite.
+fn chip_label<'a>(raag: &str, taal: &str, fav: bool) -> Element<'a, Message> {
+    let label = text(format!("{raag} · {taal}")).font(MEDIUM).size(12);
+    if fav {
+        row![icon(Icon::Star, 11.0, GOLD), label].spacing(6).align_y(Alignment::Center).into()
+    } else {
+        label.into()
+    }
+}
+
 fn selector_panel<'a>(title: &'a str, items: Vec<Element<'a, Message>>, empty: &'a str) -> Element<'a, Message> {
     let body: Element<'a, Message> = if items.is_empty() {
         container(muted(empty)).padding([10, 4]).into()
     } else {
-        scrollable(column(items).spacing(4).padding(iced::Padding { top: 0.0, right: 10.0, bottom: 0.0, left: 0.0 })).height(260).into()
+        scrollable(column(items).spacing(4).padding(iced::Padding { top: 0.0, right: 10.0, bottom: 0.0, left: 0.0 })).height(260).direction(side_bar()).style(scroll_style).into()
     };
     card(column![panel_title(title), body].spacing(12)).into()
 }
@@ -225,8 +236,8 @@ fn selectors(app: &App) -> Element<'_, Message> {
     .into()
 }
 
-fn step_btn<'a>(label: &'a str, d: i32) -> Element<'a, Message> {
-    mouse_area(container(text(label).font(SEMI).size(18).color(GOLD)).center(34).style(outline_style(CARD, BORDER_GOLD, 999.0)))
+fn step_btn<'a>(glyph: Icon, d: i32) -> Element<'a, Message> {
+    mouse_area(container(icon(glyph, 16.0, GOLD)).center(34).style(outline_style(CARD, BORDER_GOLD, 999.0)))
         .on_press(m(Msg::TempoHold(d)))
         .on_release(m(Msg::TempoRelease))
         .on_exit(m(Msg::TempoRelease))
@@ -245,7 +256,7 @@ fn tempo_panel(app: &App) -> Element<'_, Message> {
             c = c.push(row(d.tempos.iter().map(|&tp| choice(tp.to_string(), near == Some(tp) && tp == l.bpm, m(Msg::TempoPreset(tp))).padding([5, 11]).into())).spacing(6).wrap());
             let progress = l.bpm_to_progress(l.bpm as f64);
             c = c.push(
-                row![step_btn("−", -1), slider(0.0..=210.0, progress, |p| m(Msg::TempoSlider(p))).step(1.0).style(slider_style).width(Length::Fill), step_btn("+", 1)]
+                row![tip(step_btn(Icon::Minus, -1), "Slower (↓)"), slider(0.0..=210.0, progress, |p| m(Msg::TempoSlider(p))).step(1.0).style(slider_style).width(Length::Fill), tip(step_btn(Icon::Plus, 1), "Faster (↑)")]
                     .spacing(12)
                     .align_y(Alignment::Center),
             );
@@ -293,6 +304,11 @@ fn tempo_panel(app: &App) -> Element<'_, Message> {
     card(c).width(Length::FillPortion(1)).into()
 }
 
+/// One of three equal columns, so the switches and drop-downs line up row to row.
+fn cell<'a>(e: Element<'a, Message>) -> Element<'a, Message> {
+    container(e).width(Length::FillPortion(1)).align_y(Alignment::Center).into()
+}
+
 fn playback_panel(app: &App) -> Element<'_, Message> {
     let l = &app.lehra;
     let tanpura = row![
@@ -305,36 +321,37 @@ fn playback_panel(app: &App) -> Element<'_, Message> {
     let levels = column![
         level("Lehra", l.lehra_vol as i32, 0..=100, format!("{}%", l.lehra_vol), |v| m(Msg::LehraVol(v as u32))),
         level("Tanpura", l.tanpura_vol as i32, 0..=100, format!("{}%", l.tanpura_vol), |v| m(Msg::TanpuraVol(v as u32))),
-        tanpura,
+        // the tanpura's options start where the sliders start
+        row![Space::new().width(LEVEL_LABEL), tanpura].spacing(LEVEL_GAP),
         level("Metronome", l.metronome_vol as i32, 0..=100, format!("{}%", l.metronome_vol), |v| m(Msg::MetronomeVol(v as u32))),
     ]
-    .spacing(10);
+    .spacing(12);
     let transport = row![
-        button(text("■").size(16)).width(46).height(46).style(round_btn(false, false)).on_press(m(Msg::Stop)),
-        button(text(if l.is_playing { "❚❚" } else { "►" }).size(22).center()).width(64).height(64).style(round_btn(false, true)).on_press(m(Msg::TogglePlay)),
-        button(text("⟲").size(18)).width(46).height(46).style(round_btn(l.is_looping, false)).on_press(m(Msg::ToggleLoop)),
+        tip(round_icon(Icon::Stop, 18.0, 46.0, false, false).on_press(m(Msg::Stop)), "Stop"),
+        tip(round_icon(if l.is_playing { Icon::Pause } else { Icon::Play }, 26.0, 64.0, false, true).on_press(m(Msg::TogglePlay)), if l.is_playing { "Pause (Space)" } else { "Play (Space)" }),
+        tip(round_icon(Icon::Loop, 20.0, 46.0, l.is_looping, false).on_press(m(Msg::ToggleLoop)), if l.is_looping { "Looping: on" } else { "Loop: off" }),
     ]
     .spacing(18)
     .align_y(Alignment::Center);
     let sounds = opts([("classic", "Classic"), ("beep", "Digital Beep"), ("woodblock", "Woodblock")]);
     let options = column![
         row![
-            switch("Metronome", l.metronome, |b| m(Msg::Metronome(b))),
-            select(sounds, l.metronome_sound.key(), |v| m(Msg::MetronomeSound(crate::lehra::sounds::ClickSound::from_key(&v).unwrap_or(crate::lehra::sounds::ClickSound::Classic)))),
-            select(opts(lehra::SUBDIVISIONS.iter().map(|s| (s.0, s.1))), &l.subdivision.to_string(), |v| m(Msg::Subdivision(v.parse().unwrap_or(1)))),
+            cell(switch("Metronome", l.metronome, |b| m(Msg::Metronome(b)))),
+            cell(select(sounds, l.metronome_sound.key(), |v| m(Msg::MetronomeSound(crate::lehra::sounds::ClickSound::from_key(&v).unwrap_or(crate::lehra::sounds::ClickSound::Classic))))),
+            cell(select(opts(lehra::SUBDIVISIONS.iter().map(|s| (s.0, s.1))), &l.subdivision.to_string(), |v| m(Msg::Subdivision(v.parse().unwrap_or(1))))),
         ]
-        .spacing(10)
+        .spacing(12)
         .align_y(Alignment::Center),
         row![
-            switch("Khali/Taali Accents", l.accents, |b| m(Msg::Accents(b))),
-            switch("Count-in", l.count_in, |b| m(Msg::CountIn(b))),
-            switch("Keep Screen Awake", l.wake_lock, |b| m(Msg::WakeLock(b))),
+            cell(switch("Khali/Taali Accents", l.accents, |b| m(Msg::Accents(b)))),
+            cell(switch("Count-in", l.count_in, |b| m(Msg::CountIn(b)))),
+            cell(switch("Keep Screen Awake", l.wake_lock, |b| m(Msg::WakeLock(b)))),
         ]
-        .spacing(16)
-        .wrap(),
+        .spacing(12)
+        .align_y(Alignment::Center),
         row![btn("Studio FX", Message::OpenModal(Modal::Fx)), btn("Presets", Message::OpenModal(Modal::Presets))].spacing(8),
     ]
-    .spacing(12);
+    .spacing(14);
     card(column![levels, container(transport).center_x(Length::Fill), options].spacing(18)).width(Length::FillPortion(1)).into()
 }
 
@@ -366,7 +383,7 @@ fn recorder_view(app: &App) -> Element<'_, Message> {
     let rm = |msg: recorder::Msg| m(Msg::Rec(msg));
     let recording = r.is_recording();
     let head = row![
-        button(text(if recording { "■ Stop" } else { "● Record" }).font(SEMI).size(14))
+        button(if recording { icon_label(Icon::Stop, "Stop", iced::Color::from_rgb8(0xff, 0xb0, 0xa4)) } else { icon_label(Icon::Record, "Record", BG) })
             .padding([8, 18])
             .style(if recording { danger_btn } else { primary_btn })
             .on_press_maybe((!r.is_processing()).then(|| rm(recorder::Msg::Toggle))),
@@ -395,9 +412,9 @@ fn recorder_view(app: &App) -> Element<'_, Message> {
             Some(_) => actions.push(btn("Show in folder", rm(recorder::Msg::Reveal(id)))),
             None => actions.push(btn_maybe(if tk.saving { "Saving…" } else { "Save MP3" }, (!tk.saving).then(|| rm(recorder::Msg::Save(id))))),
         };
-        actions = actions.push(button(text("×").size(15)).padding([4, 10]).style(ghost_btn).on_press(rm(recorder::Msg::Delete(id))));
+        actions = actions.push(tip(icon_btn(Icon::Close, 12.0, Some(rm(recorder::Msg::Delete(id)))), "Delete this take"));
         let player = row![
-            button(text(if playing { "❚❚" } else { "►" }).size(13)).padding([5, 10]).style(ghost_btn).on_press(rm(recorder::Msg::Play(id))),
+            icon_btn(if playing { Icon::Pause } else { Icon::Play }, 13.0, Some(rm(recorder::Msg::Play(id)))),
             slider(0.0..=1.0, frac, move |f| m(Msg::Rec(recorder::Msg::Seek(id, f)))).step(0.001_f32).style(slider_style).width(Length::Fill),
             muted(format!("{} / {}", recorder::fmt(pos), recorder::fmt(tk.secs))),
         ]
@@ -438,9 +455,9 @@ fn report_view(rep: &crate::tuner::IntonationReport) -> Element<'_, Message> {
     ]
     .spacing(6);
     let legend = row![
-        text("● in tune").size(12).color(GREEN),
-        text("● off").size(12).color(GOLD),
-        text("● glide (not judged)").size(12).color(SUB)
+        row![dot(GREEN, 8.0), text("in tune").size(12).color(GREEN)].spacing(6).align_y(Alignment::Center),
+        row![dot(GOLD, 8.0), text("off").size(12).color(GOLD)].spacing(6).align_y(Alignment::Center),
+        row![dot(SUB, 8.0), text("glide (not judged)").size(12).color(SUB)].spacing(6).align_y(Alignment::Center)
     ]
     .spacing(14);
     let swaras = row(rep.swaras.iter().filter(|s| s.sec >= 0.4).take(7).map(|s| {
@@ -488,7 +505,7 @@ fn export_view(app: &App) -> Element<'_, Message> {
                         .width(Length::Fill),
                     btn("Open", em(export::Msg::Open(i))),
                     btn("Show in folder", em(export::Msg::Reveal(i))),
-                    button(text("×").size(15)).padding([4, 10]).style(ghost_btn).on_press(em(export::Msg::Remove(i))),
+                    tip(icon_btn(Icon::Close, 12.0, Some(em(export::Msg::Remove(i)))), "Remove"),
                 ]
                 .spacing(8)
                 .align_y(Alignment::Center),
@@ -554,7 +571,7 @@ fn info_bar(app: &App) -> Element<'_, Message> {
         row![
             container(Space::new()).width(8).height(8).style(fill_style(dot, 999.0)),
             t(l.status.as_str()).width(Length::Fill),
-            button(text("Space = Play/Pause, ↑↓ = Tempo · all shortcuts ?").font(BODY).size(12)).padding([4, 8]).style(link_btn(false)).on_press(Message::OpenModal(Modal::Shortcuts)),
+            button(row![icon(Icon::Keyboard, 14.0, SUB), text("Space play/pause · ↑↓ tempo · all shortcuts").font(BODY).size(12)].spacing(7).align_y(Alignment::Center)).padding([4, 8]).style(link_btn(false)).on_press(Message::OpenModal(Modal::Shortcuts)),
             muted("Indian Classical Lehra Player"),
         ]
         .spacing(12)
@@ -601,8 +618,8 @@ pub fn mini_player(app: &App) -> Option<Element<'_, Message>> {
                     info,
                     spacer(),
                     text(matra).font(SEMI).size(14).color(GOLD),
-                    button(text("■").size(13)).width(36).height(36).style(round_btn(false, false)).on_press(m(Msg::Stop)),
-                    button(text(if l.is_playing { "❚❚" } else { "►" }).size(15).center()).width(42).height(42).style(round_btn(false, true)).on_press(m(Msg::TogglePlay)),
+                    round_icon(Icon::Stop, 14.0, 36.0, false, false).on_press(m(Msg::Stop)),
+                    round_icon(if l.is_playing { Icon::Pause } else { Icon::Play }, 17.0, 42.0, false, true).on_press(m(Msg::TogglePlay)),
                 ]
                 .spacing(14)
                 .align_y(Alignment::Center)
